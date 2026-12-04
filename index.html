@@ -80,6 +80,7 @@ button{position:relative;overflow:hidden}
 <main><div class="card" id="card">
  <div class="tabs" id="tabs"><button id="t1" class="on" onclick="tab(1)">التسجيل</button><button id="t2" onclick="tab(2)">النتيجة</button></div>
  <div id="reg">
+ <div id="lateBan" style="display:none;margin:0 0 12px;padding:12px;border-radius:14px;text-align:center;font-weight:800;color:#2b2100;background:linear-gradient(135deg,#ecd28a,#c9a24b);box-shadow:0 8px 18px -10px rgba(120,90,10,.6)">تسجيل المتخلفين<div style="font-weight:600;font-size:13px;margin-top:2px">ده تسجيل خاص بمن حضر يوم الامتحان</div></div>
  <div class="closed" id="closed">التسجيل مغلق حالياً</div>
  <form id="f" onsubmit="return false" autocomplete="on">
   <div class="steps" id="steps"><div class="dot on">1</div><div class="bar"><i></i></div><div class="dot">2</div><div class="bar"><i></i></div><div class="dot">3</div></div>
@@ -98,7 +99,7 @@ button{position:relative;overflow:hidden}
   <div class="nav"><button type="button" class="btn s hidden" id="bk" onclick="go(-1)">رجوع</button><button type="button" class="btn p" id="nx" onclick="go(1)">التالي</button></div>
  </form>
  <div class="done" id="done"><svg class="chk" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" id="cc"/><path d="M30 52l14 14 27-30" id="cp"/></svg>
-  <h2 class="stt" style="font-size:25px">تم التسجيل</h2><div style="color:var(--mut)">رقمك التعريفي</div><div class="idbox" id="myid">0</div><p id="dmsg" style="color:var(--mut);margin:6px 8px 0"></p></div>
+  <h2 class="stt" style="font-size:25px">تم التسجيل</h2><div style="color:var(--mut)">رقمك التعريفي</div><div class="idbox" id="myid">0</div><p id="dmsg" style="color:var(--mut);margin:6px 8px 0"></p><button type="button" class="btn p" id="nextP" style="display:none;margin-top:16px" onclick="location.reload()">تسجيل شخص تاني</button></div>
  </div>
  <div class="res hidden" id="res"><div id="rclosed" class="hidden" style="text-align:center;padding:14px 6px"><div class="rbig">النتائج لم تُعلن بعد</div><p style="color:var(--mut);margin:10px 10px 0;line-height:1.7">هتظهر هنا بعد يوم الحفل بإذن الله. ارجع للصفحة بعد الحفل واكتب رقمك القومي.</p></div><div id="ropen"><h2 class="stt" style="font-size:23px">نتيجتك</h2><p class="sts">اكتب رقمك القومي وهتظهر نتيجتك</p><div class="f" id="rnf"><input id="rn" placeholder=" " inputmode="numeric" maxlength="14"><label>الرقم القومي (14 رقم)</label></div><button class="btn p" id="rbtn" style="width:100%" onclick="getRes()">عرض النتيجة</button><div id="rmsg" style="margin-top:14px;font-weight:700"></div><div id="rout" style="margin-top:14px"></div></div></div>
 </div></main>
@@ -133,7 +134,7 @@ function anim(){if(!G)return;fx();
  G.to('#logo',{y:-5,duration:2.6,yoyo:true,repeat:-1,ease:'sine.inOut',delay:1.2})}
 google.script.run.withSuccessHandler(function(c){cfg=c;$('title').textContent=c.title||'مسابقة القرآن الكريم';
  if(!c.open){$('f').classList.add('hidden');$('closed').style.display='block'}
- if(c.results){$('tabs').classList.remove('hidden')}draw();anim()}).getConfig();
+ if(c.late){$('lateBan').style.display='block';document.title='تسجيل المتخلفين'}if(c.results){$('tabs').classList.remove('hidden')}draw();anim()}).getConfig();
 function shake(el){if(G)G.fromTo(el,{x:0},{x:0,keyframes:{x:[-8,8,-6,6,-3,3,0]},duration:.45,ease:'none'})}
 function fld(id,state,msg,hid){var f=$(id);f.classList.remove('ok','bad');if(state)f.classList.add(state);if(hid){$(hid).textContent=msg||'';$(hid).className='h'+(state=='bad'?' e':state=='ok'?' s':'')}}
 function draw(){var L=$('levels');L.innerHTML='';var avail=0;cfg.levels.forEach(function(l){var d=document.createElement('div');var off=age!==null&&age>l.max;
@@ -166,7 +167,7 @@ function send(){$('nx').disabled=true;$('nx').textContent='جاري التسجي
   if(!r.ok){$('err').textContent=r.msg;shake('#err');return}success(r)})
  .withFailureHandler(function(){$('nx').disabled=false;$('nx').textContent='تأكيد التسجيل';$('err').textContent='حصلت مشكلة في الاتصال، حاول تاني'})
  .register({name:$('name').value,nid:$('nid').value,phone:$('phone').value,type:type,level:level,website:$('website').value})}
-function success(r){$('f').classList.add('hidden');$('done').style.display='block';$('dmsg').textContent=r.msg;scrollTo(0,0);
+function success(r){if(cfg&&cfg.late)$('nextP').style.display='block';$('f').classList.add('hidden');$('done').style.display='block';$('dmsg').textContent=r.msg;scrollTo(0,0);
  if(r.test){$('myid').textContent='تجربة';$('dmsg').textContent='ده تسجيل تجريبي. مفيش أي بيانات اتسجلت.';if(window.confetti){confetti({particleCount:70,spread:70,origin:{y:.55},colors:['#c9a24b','#ecd28a','#1d6a52','#ffffff'],disableForReducedMotion:true,zIndex:9999})}return}
  if(!G){$('myid').textContent=r.id;return}
  var cc=$('cc'),cp=$('cp'),L1=cc.getTotalLength(),L2=cp.getTotalLength();G.set(cc,{strokeDasharray:L1,strokeDashoffset:L1});G.set(cp,{strokeDasharray:L2,strokeDashoffset:L2});
