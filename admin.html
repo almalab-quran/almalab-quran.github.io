@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الإدارة - مسابقة القرآن الكريم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#0f4d3a;--g2:#1d6a52;--gold:#c9a24b;--gold2:#ecd28a;--cream:#faf7ef;--ink:#123}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+.hero{background:linear-gradient(160deg,#0b3d2e,#145843 55%,#0f4d3a);padding:34px 18px 90px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='%23ecd28a' stroke-width='1.2' opacity='.18'%3E%3Crect x='25' y='25' width='40' height='40'/%3E%3Crect x='25' y='25' width='40' height='40' transform='rotate(45 45 45)'/%3E%3Ccircle cx='45' cy='45' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+.hero>*{position:relative}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center}
+.shield{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.shield svg{width:26px;height:26px;stroke:var(--gold2);fill:none;stroke-width:2}
+h1{color:#fff;font-size:24px;font-weight:900}
+.sub{color:var(--gold2);font-size:13px;text-align:center;margin-top:6px;font-weight:600}
+.wrap{max-width:1000px;margin:-66px auto 40px;padding:0 14px}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 45px -18px rgba(15,77,58,.45);border:1px solid #eee5cf}
+.login{max-width:430px;margin:0 auto;text-align:center}
+.login h2{font-size:20px;color:var(--g);margin-bottom:6px}
+.login p{color:#6b7a75;font-size:14px;margin-bottom:18px}
+.f{position:relative;margin-bottom:14px;text-align:right}
+.f input{width:100%;padding:16px 14px;border:1.6px solid #e3dcc8;border-radius:14px;background:#fdfcf8;font-family:inherit;font-size:16px;outline:none;transition:.25s}
+.f input:focus{border-color:var(--g2);box-shadow:0 0 0 4px rgba(29,106,82,.1)}
+.btn{border:0;border-radius:14px;padding:14px 20px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:.2s;width:100%}
+.btn.p{background:linear-gradient(180deg,#c9a24b,#b98f36);color:#3a2c07;box-shadow:0 10px 22px -12px rgba(201,162,75,.9)}
+.btn.p:hover{filter:brightness(1.05)}
+.btn.g{background:#eef3f0;color:var(--g);border:1px solid #d9e3dd}
+.btn:disabled{opacity:.6;cursor:default}
+.msg{margin-top:12px;font-weight:700;font-size:14px;color:#b9382b;min-height:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:linear-gradient(180deg,#fff,#fbf9f3);border:1px solid #eee5cf;border-radius:16px;padding:16px;text-align:center}
+.tile b{display:block;font-size:26px;color:var(--g);font-weight:900}
+.tile span{font-size:13px;color:#7b8a85;font-weight:600}
+.sect{margin-top:22px}
+.sect h3{font-size:16px;color:var(--g);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sect h3:before{content:"";width:5px;height:18px;border-radius:4px;background:var(--gold)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #eee5cf;border-radius:14px;margin-bottom:10px;background:#fffdf8}
+.row .t{font-weight:700;font-size:15px}
+.row .d{font-size:12px;color:#84948e;margin-top:2px}
+.sw{width:56px;height:30px;border-radius:99px;background:#dfd8c6;position:relative;cursor:pointer;transition:.25s;flex:none}
+.sw i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.sw.on{background:var(--g2)}
+.sw.on i{right:29px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid #f0e9d8;text-align:right}
+th{background:#f7f3e8;color:var(--g);font-weight:700;font-size:12px}
+tbody tr:hover{background:#fbf8f0}
+.hidden{display:none!important}
+.foot{text-align:center;color:#9aa8a3;font-size:12px;padding:18px}
+@media(max-width:520px){.wrap{padding:0 10px}h1{font-size:20px}}
+</style></head><body>
+<div class="hero"><div class="brand">
+ <div class="shield"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+ <h1>لوحة الإدارة</h1></div>
+ <div class="sub">مسابقة القرآن الكريم - الملعب</div>
+</div>
+
+<div class="wrap">
+ <div class="card login" id="loginCard">
+  <h2>ادخل كلمة السر</h2>
+  <p>الصفحة دي للإدارة بس. كلمة السر متسجلة في إعدادات المشروع.</p>
+  <div class="f"><input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password"></div>
+  <button class="btn p" id="loginBtn" onclick="doLogin()">دخول</button>
+  <div class="msg" id="lmsg"></div>
+ </div>
+
+ <div id="dash" class="hidden">
+  <div class="card">
+   <div class="grid" id="tiles"></div>
+   <div class="sect">
+    <h3>التحكم</h3>
+    <div class="row"><div><div class="t">التسجيل مفتوح</div><div class="d">لو مقفول، أي حد بيدخل الموقع هيشوف رسالة إن التسجيل مغلق</div></div><div class="sw" id="swOpen" onclick="toggle('open')"><i></i></div></div>
+    <div class="row"><div><div class="t">النتائج مفتوحة</div><div class="d">لو مقفولة، تاب النتيجة هيقول إن النتائج لسه مش معلنة</div></div><div class="sw" id="swRes" onclick="toggle('results')"><i></i></div></div>
+   </div>
+   <div class="sect">
+    <h3>الكشوف</h3>
+    <div class="acts">
+     <button class="btn g" onclick="exportCSV('roster')">كشف المتسابقين (بالأرقام القومية)</button>
+     <button class="btn g" onclick="exportCSV('announce')">كشف إعلان النتائج</button>
+     <button class="btn g" onclick="exportCSV('violators')">كشف المخالفين</button>
+    </div>
+   </div>
+   <div class="sect">
+    <h3>طابور المراجعة (أسماء متشابهة)</h3>
+    <div id="reviewWrap"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>ملاحظة</th></tr></thead><tbody id="reviewBody"></tbody></table></div>
+   </div>
+   <div class="sect"><button class="btn g" onclick="logout()">خروج</button></div>
+  </div>
+ </div>
+ <div class="foot">إعداد وتقديم: حسين كحلة</div>
+</div>
+
+<script>
+var API="https://script.google.com/macros/s/AKfycbzprM4e17LDUemlOz_4ApAW3lBiyG8GOvXvXhCJeamO3f_Hf4jkirOWIsJsIZBteiQ8aw/exec";
+var G=window.gsap||null,TOK=sessionStorage.getItem('adm_tok')||'',$=function(i){return document.getElementById(i)};
+function api(action,data){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:action,data:data})}).then(function(r){return r.json()})}
+function admin(act,payload){return api('admin',{token:TOK,action:act,payload:payload||{}})}
+function doLogin(){
+ var b=$('loginBtn');b.disabled=true;b.textContent='...';$('lmsg').textContent='';
+ api('adminLogin',{pw:$('pw').value}).then(function(r){
+  b.disabled=false;b.textContent='دخول';
+  if(!r.ok){$('lmsg').textContent=r.msg;if(G)G.fromTo('#lmsg',{x:0},{x:0,keyframes:{x:[-8,8,-6,6,0]},duration:.4});return}
+  TOK=r.token;sessionStorage.setItem('adm_tok',TOK);open_();
+ }).catch(function(){b.disabled=false;b.textContent='دخول';$('lmsg').textContent='مفيش اتصال. جرب تاني.'});
+}
+function open_(){
+ $('loginCard').classList.add('hidden');$('dash').classList.remove('hidden');
+ if(G)G.from('#dash .card',{y:22,opacity:0,duration:.6,ease:'power3.out'});
+ refresh();
+}
+function logout(){TOK='';sessionStorage.removeItem('adm_tok');$('dash').classList.add('hidden');$('loginCard').classList.remove('hidden');$('pw').value=''}
+function tile(v,l){return '<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>'}
+function refresh(){
+ admin('stats').then(function(r){
+  if(!r.ok){if(r.auth)logout();return}
+  var d=r.data,h='';
+  h+=tile(d.total,'إجمالي المتسابقين');
+  h+=tile(d.flagged,'للمراجعة');
+  h+=tile(d.scored,'لهم درجات');
+  h+=tile(d.open?'مفتوح':'مقفول','التسجيل');
+  h+=tile(d.results?'مفتوحة':'مقفولة','النتائج');
+  Object.keys(d.byLevel).forEach(function(k){h+=tile(d.byLevel[k],k)});
+  $('tiles').innerHTML=h;
+  if(G)G.from('#tiles .tile',{y:16,opacity:0,duration:.45,stagger:.05,ease:'back.out(1.4)'});
+  $('swOpen').classList.toggle('on',!!d.open);
+  $('swRes').classList.toggle('on',!!d.results);
+ });
+ admin('review').then(function(r){
+  if(!r.ok)return;var b=$('reviewBody');
+  if(!r.rows.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a9a95">مفيش حاجة محتاجة مراجعة</td></tr>';return}
+  b.innerHTML=r.rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+(x[2]||'')+'</td><td>'+(x[3]||'')+'</td><td>'+(x[5]||'')+'</td></tr>'}).join('');
+ });
+}
+function toggle(k){
+ var el=k==='open'?$('swOpen'):$('swRes'),on=!el.classList.contains('on');
+ el.classList.toggle('on',on);
+ admin('toggle',{key:k,value:on}).then(function(r){
+  if(!r.ok){el.classList.toggle('on',!on);alert(r.msg);return}
+  if(r.data){$('swOpen').classList.toggle('on',!!r.data.open);$('swRes').classList.toggle('on',!!r.data.results)}
+ });
+}
+function exportCSV(kind){
+ admin('export',{kind:kind}).then(function(r){
+  if(!r.ok){alert(r.msg);return}
+  var lines=[r.header.join(',')].concat(r.rows.map(function(row){return row.map(function(c){var s=String(c==null?'':c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')}));
+  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.name+'.csv';document.body.appendChild(a);a.click();a.remove();
+ });
+}
+if(TOK){$('loginCard').classList.add('hidden');$('dash').classList.remove('hidden');refresh()}
+</script></body></html>
