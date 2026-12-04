@@ -53,6 +53,29 @@ tbody tr:hover{background:#fbf8f0}
 .hidden{display:none!important}
 .foot{text-align:center;color:#9aa8a3;font-size:12px;padding:18px}
 @media(max-width:520px){.wrap{padding:0 10px}h1{font-size:20px}}
+.acc{border:1px solid #eee5cf;border-radius:16px;background:#fffdf8;margin-top:12px;overflow:hidden}
+.acch{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#fff,#fbf7ec);border:0;font-family:inherit;font-size:16px;font-weight:800;color:var(--g);padding:15px 16px;cursor:pointer;text-align:right}
+.acch span{display:flex;align-items:center;gap:9px}
+.acch span:before{content:"";width:5px;height:18px;border-radius:4px;background:var(--gold);display:inline-block}
+.acch .chev{font-style:normal;color:var(--gold);font-size:13px;transition:transform .4s cubic-bezier(.4,0,.2,1);transform:rotate(0deg)}
+.acc.open .acch .chev{transform:rotate(180deg)}
+.accb{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1)}
+.accin{padding:6px 16px 18px}
+.acc.open{border-color:#e3d6b3;box-shadow:0 12px 26px -20px rgba(15,77,58,.6)}
+.tbl{display:block}.cards{display:none}
+.cardrow{border:1px solid #eee5cf;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.cardrow .cn{font-weight:800;color:#0f4d3a;font-size:15px;margin-bottom:4px}
+.cardrow .cl{font-size:12.5px;color:#5b6b66;line-height:1.9;word-break:break-word}
+.cardrow .cl b{color:#123;font-weight:700}
+@media(max-width:640px){
+ .tbl{display:none!important}.cards{display:block}
+ .pr{grid-template-columns:1fr}
+ .acts{grid-template-columns:1fr}
+ .acch{font-size:15px;padding:14px}
+ .accin{padding:4px 12px 16px}
+ .card{padding:16px;border-radius:16px}
+ .tile b{font-size:19px}
+}
 
 .sel{width:100%;padding:13px 12px;border:1.6px solid #e3dcc8;border-radius:14px;background:#fdfcf8;font-family:inherit;font-size:15px}
 .pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end}
@@ -88,54 +111,68 @@ tbody tr:hover{background:#fbf8f0}
     <div class="row"><div><div class="t">التسجيل مفتوح</div><div class="d">لو مقفول، أي حد بيدخل الموقع هيشوف رسالة إن التسجيل مغلق</div></div><div class="sw" id="swOpen" onclick="toggle('open')"><i></i></div></div>
     <div class="row"><div><div class="t">النتائج مفتوحة <span id="seasonLbl" style="color:#b98f36"></span></div><div class="d">التحكم لكل موسم لوحده. بعد الترحيل لموسم جديد النتائج بترجع مقفولة لحد ما تفتحها</div></div><div class="sw" id="swRes" onclick="toggle('results')"><i></i></div></div>
    </div>
-   <div class="sect">
-    <h3>الكشوف</h3>
-    <div class="acts">
-     <button class="btn g" onclick="exportCSV('roster')">كشف المتسابقين (بالأرقام القومية)</button>
-     <button class="btn g" onclick="exportCSV('announce')">كشف إعلان النتائج</button>
-     <button class="btn g" onclick="exportCSV('violators')">كشف المخالفين</button>
-    </div>
+
+   <div class="acc" id="accSearch">
+    <button class="acch" onclick="accToggle('accSearch')"><span>بحث في المتسابقين</span><i class="chev">▾</i></button>
+    <div class="accb"><div class="accin">
+     <div class="f" style="margin-bottom:8px"><input id="q" placeholder="اكتب اسم أو رقم قومي أو تليفون" oninput="filterRoster()"></div>
+     <div class="tbl" style="max-height:360px;overflow:auto"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>الرقم القومي</th><th>التليفون</th><th>الدرجة</th><th>الموسم 1</th><th>الموسم 2</th><th>الموسم 3</th><th>الأربعين</th></tr></thead><tbody id="rbody"></tbody></table></div>
+     <div class="cards" id="rcards"></div>
+     <div id="hist"></div>
+     <div class="d" id="rcount" style="font-size:12px;color:#84948e;margin-top:6px"></div>
+    </div></div>
    </div>
-   <div class="sect">
-    <h3>طباعة الكشوف</h3>
-    <div class="pr">
-     <div><label>نوع الكشف</label><select class="sel" id="pkind"><option value="sheikh">كشف المشايخ (مع خانة الدرجة)</option><option value="publish">كشف النشر (بدون درجات)</option><option value="announce">كشف إعلان النتائج (بالدرجات)</option><option value="viol">كشف المخالفين</option></select></div>
-     <div><label>المستوى</label><select class="sel" id="plevel"><option value="">كل المستويات (صفحة لكل مستوى)</option></select></div>
-     <div><button class="btn p" onclick="printSheet()">طباعة / حفظ PDF</button></div>
-    </div>
-    <div class="msg" id="pmsg" style="color:#6b7a75"></div>
+
+   <div class="acc" id="accWa">
+    <button class="acch" onclick="accToggle('accWa')"><span>رسائل واتساب للمتسابقين</span><i class="chev">▾</i></button>
+    <div class="accb"><div class="accin">
+     <div class="pr">
+      <div><label>المستوى</label><select class="sel" id="wlevel" onchange="waList()"></select></div>
+      <div><label>موعد الاختبار (تاريخ ووقت)</label><input class="sel" id="wdate" placeholder="مثال: الجمعة 12/6 الساعة 5 العصر" oninput="waList()"></div>
+     </div>
+     <div class="d" style="font-size:12px;color:#84948e;margin:8px 0">الرسالة بتتفتح في واتساب من تليفونه هو، وهو اللي بيبعت. مفيش أي رسالة بتتبعت لوحدها.</div>
+     <div class="tbl" style="max-height:320px;overflow:auto"><table><thead><tr><th>الاسم</th><th>التليفون</th><th>الرسالة</th></tr></thead><tbody id="wbody"></tbody></table></div>
+     <div class="cards" id="wcards"></div>
+     <div class="d" id="wcount" style="font-size:12px;color:#84948e;margin-top:6px"></div>
+    </div></div>
    </div>
-   <div class="sect">
-    <h3>بحث في المتسابقين</h3>
-    <div class="f" style="margin-bottom:8px"><input id="q" placeholder="اكتب اسم أو رقم قومي أو تليفون" oninput="filterRoster()"></div>
-    <div style="max-height:360px;overflow:auto"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>الرقم القومي</th><th>التليفون</th><th>الدرجة</th><th>الموسم 1</th><th>الموسم 2</th><th>الموسم 3</th><th>الأربعين</th></tr></thead><tbody id="rbody"></tbody></table></div>
-    <div id="hist"></div>
-    <div class="d" id="rcount" style="font-size:12px;color:#84948e;margin-top:6px"></div>
+
+   <div class="acc" id="accRoll">
+    <button class="acch" onclick="accToggle('accRoll')"><span>ترحيل الفائزين للمستوى الأعلى</span><i class="chev">▾</i></button>
+    <div class="accb"><div class="accin">
+     <div class="d" style="font-size:13px;color:#6b7a75;margin-bottom:8px">اكتب "تم التكريم" في عمود الموسم الثالث في الشيت للفائزين، وبعدها اضغط معاينة. مفيش حاجة بتتغير قبل ما تأكد.</div>
+     <div class="acts"><button class="btn g" onclick="rollPrev()">معاينة الترحيل</button><button class="btn p hidden" id="rollGo" onclick="rollApply()">تأكيد الترحيل</button></div>
+     <div id="rollOut" style="margin-top:10px;font-size:13px"></div>
+    </div></div>
    </div>
-   <div class="sect">
-    <h3>ترحيل الفائزين للمستوى الأعلى</h3>
-    <div class="d" style="font-size:13px;color:#6b7a75;margin-bottom:8px">اكتب "تم التكريم" في عمود الموسم الثالث في الشيت للفائزين، وبعدها اضغط معاينة. مفيش حاجة بتتغير قبل ما تأكد.</div>
-    <div class="acts"><button class="btn g" onclick="rollPrev()">معاينة الترحيل</button><button class="btn p hidden" id="rollGo" onclick="rollApply()">تأكيد الترحيل</button></div>
-    <div id="rollOut" style="margin-top:10px;font-size:13px"></div>
+
+   <div class="acc" id="accBk">
+    <button class="acch" onclick="accToggle('accBk')"><span>نسخة احتياطية شهرية</span><i class="chev">▾</i></button>
+    <div class="accb"><div class="accin">
+     <div class="row"><div><div class="t">ملف واحد في Drive باسم المسابقة</div><div class="d" id="bkInfo">بجيب الحالة...</div></div><button class="btn g" style="width:auto;padding:10px 16px" onclick="doBackup()">نسخة احتياطية دلوقتي</button></div>
+    </div></div>
    </div>
-   <div class="sect">
-    <h3>رسائل واتساب للمتسابقين</h3>
-    <div class="pr">
-     <div><label>المستوى</label><select class="sel" id="wlevel" onchange="waList()"></select></div>
-     <div><label>موعد الاختبار (تاريخ ووقت)</label><input class="sel" id="wdate" placeholder="مثال: الجمعة 12/6 الساعة 5 العصر" oninput="waList()"></div>
-    </div>
-    <div class="d" style="font-size:12px;color:#84948e;margin:8px 0">الرسالة بتتفتح في واتساب من تليفونه هو، وهو اللي بيبعت. مفيش أي رسالة بتتبعت لوحدها.</div>
-    <div style="max-height:320px;overflow:auto"><table><thead><tr><th>الاسم</th><th>التليفون</th><th>الرسالة</th></tr></thead><tbody id="wbody"></tbody></table></div>
-    <div class="d" id="wcount" style="font-size:12px;color:#84948e;margin-top:6px"></div>
+
+   <div class="acc" id="accSheets">
+    <button class="acch" onclick="accToggle('accSheets')"><span>إدارة الكشوف</span><i class="chev">▾</i></button>
+    <div class="accb"><div class="accin">
+     <div class="pr">
+      <div><label>نوع الكشف</label><select class="sel" id="pkind"><option value="sheikh">كشف المشايخ (مع خانة الدرجة)</option><option value="publish">كشف النشر (بدون درجات)</option><option value="announce">كشف إعلان النتائج (بالدرجات مرتب)</option><option value="viol">كشف المخالفين</option><option value="roster">كشف كامل (بالرقم القومي والتليفون)</option></select></div>
+      <div><label>المستوى</label><select class="sel" id="plevel"><option value="">كل المستويات</option></select></div>
+      <div><button class="btn p" onclick="printSheet()">طباعة / حفظ PDF</button></div>
+     </div>
+     <div class="d" id="pmsg" style="font-size:12px;color:#84948e;margin-top:8px"></div>
+    </div></div>
    </div>
-   <div class="sect">
-    <h3>نسخة احتياطية شهرية</h3>
-    <div class="row"><div><div class="t">ملف واحد في Drive باسم المسابقة</div><div class="d" id="bkInfo">بجيب الحالة...</div></div><button class="btn g" style="width:auto;padding:10px 16px" onclick="doBackup()">نسخة احتياطية دلوقتي</button></div>
+
+   <div class="acc" id="accRev">
+    <button class="acch" onclick="accToggle('accRev')"><span>طابور المراجعة (أسماء متشابهة)</span><i class="chev">▾</i></button>
+    <div class="accb"><div class="accin">
+     <div class="cards" id="vcards"></div>
+     <div class="tbl" id="reviewWrap"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>ملاحظة</th></tr></thead><tbody id="reviewBody"></tbody></table></div>
+    </div></div>
    </div>
-   <div class="sect">
-    <h3>طابور المراجعة (أسماء متشابهة)</h3>
-    <div id="reviewWrap"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>ملاحظة</th></tr></thead><tbody id="reviewBody"></tbody></table></div>
-   </div>
+
    <div class="sect"><button class="btn g" onclick="logout()">خروج</button></div>
   </div>
  </div>
@@ -158,7 +195,7 @@ function doLogin(){
 }
 function open_(){
  $('loginCard').classList.add('hidden');$('dash').classList.remove('hidden');
- if(G)G.from('#dash .card',{y:22,opacity:0,duration:.6,ease:'power3.out'});
+ if(G)G.from('#dash .card',{y:22,opacity:0,duration:.6,ease:'power3.out'});setTimeout(initMotion,120);
  refresh();
 }
 function logout(){TOK='';sessionStorage.removeItem('adm_tok');$('dash').classList.add('hidden');$('loginCard').classList.remove('hidden');$('pw').value=''}
@@ -180,8 +217,10 @@ function refresh(){
  });
  admin('review').then(function(r){
   if(!r.ok)return;var b=$('reviewBody');
-  if(!r.rows.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a9a95">مفيش حاجة محتاجة مراجعة</td></tr>';return}
+  var vc=$('vcards');
+  if(!r.rows.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a9a95">مفيش حاجة محتاجة مراجعة</td></tr>';if(vc)vc.innerHTML='<div class="cardrow">مفيش حاجة محتاجة مراجعة</div>';return}
   b.innerHTML=r.rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+(x[2]||'')+'</td><td>'+(x[3]||'')+'</td><td>'+(x[5]||'')+'</td></tr>'}).join('');
+  if(vc)vc.innerHTML=r.rows.map(function(x){return '<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl"><b>الرقم:</b> '+esc(x[0])+' · <b>المستوى:</b> '+esc(x[3]||'')+' · <b>السن:</b> '+esc(x[2]||'')+'<br>'+esc(x[5]||'')+'</div></div>'}).join('');
  });
 }
 function toggle(k){
@@ -192,15 +231,6 @@ function toggle(k){
   if(r.data){$('swOpen').classList.toggle('on',!!r.data.open);$('swRes').classList.toggle('on',!!r.data.results)}
  });
 }
-function exportCSV(kind){
- admin('export',{kind:kind}).then(function(r){
-  if(!r.ok){alert(r.msg);return}
-  var lines=[r.header.join(',')].concat(r.rows.map(function(row){return row.map(function(c){var s=String(c==null?'':c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')}));
-  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.name+'.csv';document.body.appendChild(a);a.click();a.remove();
- });
-}
-
 var ROSTER=[],LEVELS=[];
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function loadRoster(){return admin('export',{kind:'roster'}).then(function(r){if(!r.ok){if(r.auth)logout();return}ROSTER=r.rows;filterRoster()})}
@@ -208,44 +238,84 @@ function filterRoster(){
  var q=String($('q').value||'').trim().toLowerCase().replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}),out=ROSTER;
  if(q)out=ROSTER.filter(function(x){return [x[1],x[4],x[6]].join(' ').toLowerCase().indexOf(q)>-1});
  $('rcount').textContent=out.length+' من '+ROSTER.length;
- $('rbody').innerHTML=out.slice(0,200).map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td><td>'+esc(x[4])+'</td><td>'+esc(x[6])+'</td><td>'+esc(x[8])+'</td>'+[10,11,12,13].map(function(i){var v=String(x[i]||'');return '<td>'+(v.indexOf('تم التكريم')>-1?'<b style="color:#b98f36">★ '+esc(v)+'</b>':(esc(v)||'-'))+'</td>'}).join('')+'</tr>'}).join('');
+ $('rbody').innerHTML=out.slice(0,200).map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td><td>'+esc(x[4])+'</td><td>'+esc(x[6])+'</td><td>'+esc(x[8])+'</td>'+[10,11,12,13].map(function(i){var v=String(x[i]||'');return '<td>'+(v.indexOf('تم التكريم')>-1?'<b style="color:#b98f36">★ '+esc(v)+'</b>':(esc(v)||'-'))+'</td>'}).join('')+'</tr>'}).join('');animRows('#rbody tr');
+ var rc=$('rcards');
+ if(rc)rc.innerHTML=out.slice(0,200).map(function(x){var p='<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl"><b>الرقم:</b> '+esc(x[0])+' · <b>المستوى:</b> '+esc(x[3])+' · <b>السن:</b> '+esc(x[2])+(String(x[6]||'').trim()?' · <b>تليفون:</b> '+esc(x[6]):'')+(String(x[4]||'').trim()?' · <b>قومي:</b> '+esc(x[4]):'')+(String(x[8]||'').trim()?' · <b>الدرجة:</b> '+esc(x[8]):'')+'</div></div>';return p}).join('')||'<div class="cardrow">مفيش نتايج</div>';
  if(q&&out.length==1)showHist(out[0]);else $('hist').innerHTML='';
 }
 function showHist(x){var h='<div class="card" style="margin-top:10px;background:#fbf9f3"><b style="color:#0f4d3a;font-size:16px">'+esc(x[1])+'</b><div style="font-size:13px;color:#6b7a75;margin:4px 0 8px">المستوى الحالي: '+esc(x[3])+' | السن: '+esc(x[2])+' | '+esc(x[5]||'')+(x[9]?' | ملاحظات: '+esc(x[9]):'')+'</div>';[['الموسم الأول',10],['الموسم الثاني',11],['الموسم الثالث (الحالي)',12],['الأربعين النووية',13]].forEach(function(p){var v=String(x[p[1]]||'');h+='<div class="row" style="margin-bottom:6px"><div class="t">'+p[0]+'</div><div>'+(v.indexOf('تم التكريم')>-1?'<span style="color:#b98f36;font-weight:800">★ '+esc(v)+'</span>':(v?esc(v):'<span style="color:#9aa8a3">لا يوجد</span>'))+'</div></div>'});$('hist').innerHTML=h+'<div id="harch" style="font-size:13px;color:#6b7a75;margin-top:8px">بجيب الأرشيف...</div></div>';admin('history',{nid:x[4],name:x[1]}).then(function(r){var e=$('harch');if(!e)return;if(!r.ok||!r.rows.length){e.textContent='مفيش مواسم قديمة مؤرشفة لحد دلوقتي';return}e.innerHTML='<b>المواسم المؤرشفة:</b>'+r.rows.map(function(a){return '<div class="row" style="margin:6px 0"><div class="t">موسم '+esc(a.year)+'</div><div>'+esc(a.level)+(a.score?' | الدرجة '+esc(a.score):'')+(String(a.s3).indexOf('تم التكريم')>-1?' <span style="color:#b98f36;font-weight:800">★ تم التكريم</span>':'')+'</div></div>'}).join('')})}
 function fillLevels(lv){LEVELS=lv.map(function(l){return l.name});var w=$('wlevel');if(w)w.innerHTML=LEVELS.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');var sel=$('plevel'),cur=sel.value;sel.innerHTML='<option value="">كل المستويات (صفحة لكل مستوى)</option>'+LEVELS.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');sel.value=cur}
 function printSheet(){
- var k=$('pkind').value,lv=$('plevel').value;$('pmsg').textContent='بجهز الكشف...';
- admin('export',{kind:'roster'}).then(function(r){
-  if(!r.ok){$('pmsg').textContent=r.msg||'';return}
-  ROSTER=r.rows;var rows=ROSTER.slice(),title,cols,mk,list=lv?[lv]:LEVELS.slice();
-  var types={sheikh:'كشف المشايخ',publish:'كشف النشر',announce:'كشف إعلان النتائج',viol:'كشف المخالفين'};
-  var head,body='',n=0;
+ var k=$('pkind').value,lv=$('plevel').value,msg=$('pmsg');
+ msg.textContent='بجهز الكشف...';
+ var types={sheikh:'كشف المشايخ',publish:'كشف النشر',announce:'كشف إعلان النتائج',viol:'كشف المخالفين',roster:'كشف المتسابقين'};
+ var finish=function(pages,rows,extra){
+  $('printArea').innerHTML=pages;
+  var np=pages.split('class="ps"').length-1;
+  msg.textContent=(extra?extra+' - ':'')+rows+' صف في '+np+' صفحة';
+  if(G)G.from('#printArea .ps',{opacity:0,y:10,duration:.35,stagger:.05});
+  setTimeout(function(){window.print()},250);
+ };
+ var PER=26;
+ var pageHtml=function(title,th,trs,pn,pagesTotal){
+  return '<div class="ps"><h2>'+title+'</h2><div class="pm">مسابقة القرآن الكريم - الملعب'+(pagesTotal?' - صفحة '+pn+' من '+pagesTotal:'')+'</div>'+
+   '<table><thead><tr>'+th+'</tr></thead><tbody>'+trs+'</tbody></table></div>';
+ };
+ var paginate=function(title,th,rowsArr){
+  var pages=[],total=Math.max(1,Math.ceil(rowsArr.length/PER));
+  for(var p=0;p<total;p++){
+   var chunk=rowsArr.slice(p*PER,(p+1)*PER);
+   var trs=chunk.map(function(c,i){return '<tr><td>'+(p*PER+i+1)+'</td>'+c+'</tr>'}).join('');
+   pages.push(pageHtml(title,'<th>#</th>'+th,trs,p+1,total));
+  }
+  return pages.join('');
+ };
+ var go=function(){
   if(k==='viol'){
-   var max={};
-   $('pmsg').textContent='';
    admin('export',{kind:'violators'}).then(function(v){
-    if(!v.ok){$('pmsg').textContent=v.msg||'';return}
-    var h='<div class="ps"><h2>كشف المخالفين</h2><div class="pm">مسابقة القرآن الكريم - الملعب</div><table><thead><tr><th>#</th><th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>السبب</th></tr></thead><tbody>'+v.rows.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td><td>'+esc(x[4])+'</td></tr>'}).join('')+'</tbody></table></div>';
-    $('printArea').innerHTML=h;$('pmsg').textContent=v.rows.length+' حالة مخالفة';setTimeout(function(){window.print()},300)});
+    if(!v.ok){msg.textContent=v.msg||'';return}
+    var rr=v.rows.map(function(x){return '<td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td><td>'+esc(x[4])+'</td>'});
+    finish(paginate('كشف المخالفين','<th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>السبب</th>',rr),rr.length);
+   });
    return;
   }
-  var pages=list.map(function(name){
-   var rr=rows.filter(function(x){return x[3]===name});
-   if(k==='announce')rr=rr.filter(function(x){return String(x[8]||'').trim()!==''}).sort(function(a,b){return Number(b[8])-Number(a[8])});
-   n+=rr.length;
-   var th='<th>#</th><th>الرقم</th><th>الاسم</th>'+(k==='announce'?'':'<th>السن</th><th>أزهر / عام</th>')+(k==='publish'?'':'<th class="sc">الدرجة</th>');
-   var tb=rr.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td>'+(k==='announce'?'':'<td>'+esc(x[2])+'</td><td>'+esc(x[5])+'</td>')+(k==='publish'?'':'<td class="sc">'+(k==='announce'?esc(x[8]):'')+'</td>')+'</tr>'}).join('');
-   return '<div class="ps"><h2>'+types[k]+' - '+esc(name)+'</h2><div class="pm">مسابقة القرآن الكريم - الملعب - '+rr.length+' متسابق</div><table><thead><tr>'+th+'</tr></thead><tbody>'+tb+'</tbody></table></div>';
-  });
-  $('printArea').innerHTML=pages.join('');$('pmsg').textContent=(k==='announce'?'اللي لهم درجات بس: ':'')+n+' متسابق في '+list.length+' صفحة/صفحات';
-  setTimeout(function(){window.print()},300);
- });
+  var rows=lv?ROSTER.filter(function(x){return x[3]===lv}):ROSTER.slice();
+  if(k==='announce')rows=rows.filter(function(x){return String(x[8]||'').trim()!==''}).sort(function(a,b){return Number(b[8])-Number(a[8])});
+  var mixed=!lv;
+  var th='',mk;
+  if(k==='publish'){th='<th>الرقم</th><th>الاسم</th><th>السن</th><th>أزهر / عام</th>';mk=function(x){return '<td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[5])+'</td>'}}
+  else if(k==='announce'){th='<th>الرقم</th><th>الاسم</th><th>المستوى</th><th class="sc">الدرجة</th>';mk=function(x){return '<td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[3])+'</td><td class="sc">'+esc(x[8])+'</td>'}}
+  else if(k==='roster'){th='<th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>الرقم القومي</th><th>التليفون</th><th class="sc">الدرجة</th>';mk=function(x){return '<td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td><td>'+esc(x[4])+'</td><td>'+esc(x[6])+'</td><td class="sc">'+esc(x[8])+'</td>'}}
+  else {th='<th>الرقم</th><th>الاسم</th><th>السن</th><th>أزهر / عام</th><th>المستوى</th><th class="sc">الدرجة</th>';mk=function(x){return '<td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[5])+'</td><td>'+esc(x[3])+'</td><td class="sc"></td>'}}
+  var trs=rows.map(mk);
+  finish(paginate(types[k]+(lv?' - '+lv:''),th,trs),rows.length,k==='announce'?'اللي لهم درجات بس':'');
+ };
+ if(!ROSTER.length){admin('export',{kind:'roster'}).then(function(r){if(!r.ok){msg.textContent=r.msg||'';return}ROSTER=r.rows;go()})}else go();
 }
-
 function rollView(r){var h='<b>'+r.moved+' متسابق '+(r.applied?'اتنقلوا':'هيتنقلوا')+'</b>';if(r.list&&r.list.length)h+='<table><tbody>'+r.list.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+' ← '+esc(x[3])+'</td></tr>'}).join('')+'</tbody></table>';if(r.skipped&&r.skipped.length)h+='<div style="color:#b9382b;margin-top:6px">متخطّين: '+r.skipped.map(function(x){return esc(x[1])+' ('+esc(x[2])+')'}).join('، ')+'</div>';$('rollOut').innerHTML=h}
 function rollPrev(){admin('rolloverPreview').then(function(r){if(!r.ok){if(r.auth)logout();else{$('rollOut').innerHTML='<b style="color:#b9382b">'+esc(r.msg||'')+'</b>';$('rollGo').classList.add('hidden')}return}rollView(r);$('rollOut').insertAdjacentHTML('afterbegin','<div style="color:#6b7a75;margin-bottom:6px">قبل الترحيل هيتعمل نسخة محفوظة اسمها <b>'+esc(r.archive)+'</b> ومش هتتمسح أبدا. وبعد الترحيل الموسم هيبقى '+(Number(r.season)+1)+' والنتائج مقفولة والدرجات فاضية.</div>');$('rollGo').classList.toggle('hidden',!r.moved)})}
 function rollApply(){if(!confirm('تحذير: هيتم أرشفة بيانات الموسم الحالي الأول، وبعدين نقل الفائزين للمستويات الجديدة وتصفير الدرجات للموسم الجديد. نكمل؟'))return;admin('rolloverApply').then(function(r){if(!r.ok){if(r.auth)logout();else $('rollOut').innerHTML='<b style="color:#b9382b">'+esc(r.msg||'')+'</b>';return}rollView(r);$('rollGo').classList.add('hidden');refresh()})}
 
+
+function accToggle(id){
+ var a=$(id);if(!a)return;var b=a.querySelector('.accb'),open=!a.classList.contains('open');
+ if(open){
+  a.classList.add('open');b.style.maxHeight=b.scrollHeight+'px';
+  if(G)G.from(b.querySelectorAll('.accin > *'),{opacity:0,y:10,duration:.35,stagger:.04,delay:.06,ease:'power2.out'});
+  setTimeout(function(){if(a.classList.contains('open'))b.style.maxHeight='4000px'},470);
+ } else {
+  b.style.maxHeight=b.scrollHeight+'px';
+  requestAnimationFrame(function(){b.style.maxHeight='0px'});
+  a.classList.remove('open');
+ }
+}
+function animRows(sel){if(!G)return;var r=document.querySelectorAll(sel);if(r.length)G.from(r,{opacity:0,y:8,duration:.3,stagger:.02})}
+function initMotion(){
+ if(!G)return;
+ G.from('#dash .acc, #dash .sect',{opacity:0,y:16,duration:.45,stagger:.06,ease:'power2.out'});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){G.to(e.target,{opacity:1,y:0,duration:.5,ease:'power2.out'});io.unobserve(e.target)}})},{threshold:.05});
+ document.querySelectorAll('#dash .acc, #dash .sect').forEach(function(el){io.observe(el)});
+}
 function waMsg(x,d){return 'السلام عليكم '+x[1]+'، موعد اختبارك في مسابقة القرآن الكريم - الملعب: مستوى '+x[3]+(d?'، يوم '+d:'')+'. بالتوفيق إن شاء الله.'}
 function waList(){
  var lv=$('wlevel').value,d=String($('wdate').value||'').trim();
@@ -254,6 +324,9 @@ function waList(){
  $('wcount').textContent=rr.length+' متسابق في '+lv;
  $('wbody').innerHTML=rr.map(function(x){var ph=String(x[6]||'').replace(/[^0-9]/g,'');var m=waMsg(x,d);
   return '<tr><td>'+esc(x[1])+'</td><td>'+esc(ph||'-')+'</td><td>'+(ph?'<a href="https://wa.me/2'+ph+'?text='+encodeURIComponent(m)+'" target="_blank" rel="noopener" style="color:#0f4d3a;font-weight:700">فتح واتساب</a>':'<span style="color:#b9382b">مفيش رقم</span>')+'</td></tr>'}).join('');
+ var wc=$('wcards');
+ if(wc)wc.innerHTML=rr.map(function(x){var ph=String(x[6]||'').replace(/[^0-9]/g,'');var m=waMsg(x,d);
+  return '<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl">'+(ph?'<b>'+esc(ph)+'</b><br><a href="https://wa.me/2'+ph+'?text='+encodeURIComponent(m)+'" target="_blank" rel="noopener" style="color:#0f4d3a;font-weight:800">فتح واتساب</a>':'<span style="color:#b9382b">مفيش رقم</span>')+'</div></div>'}).join('')||'<div class="cardrow">مفيش حد في المستوى ده</div>';
 }
 function doBackup(){
  admin('backup',{apply:false}).then(function(r){
