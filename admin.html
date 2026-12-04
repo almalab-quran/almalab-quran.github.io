@@ -130,6 +130,8 @@ tbody tr:hover{background:#fbf8f0}
    <div class="sect">
     <h3>التحكم</h3>
     <div class="row"><div><div class="t">التسجيل مفتوح</div><div class="d">لو مقفول، أي حد بيدخل الموقع هيشوف رسالة إن التسجيل مغلق</div></div><div class="sw" id="swOpen" onclick="toggle('open')"><i></i></div></div>
+    <div class="row"><div><div class="t">تسجيل المتخلفين</div><div class="d">لمن يحضر يوم الامتحان. فتحه بيقفل التسجيل العادي، وقفله مبيفتحش التسجيل العادي لوحده</div></div><div class="sw" id="swLate" onclick="toggle('late')"><i></i></div></div>
+    <div id="regState" style="margin:6px 2px 2px;font-weight:800;font-size:13px"></div>
     <div class="row"><div><div class="t">النتائج مفتوحة <span id="seasonLbl" style="color:#b98f36"></span></div><div class="d">التحكم لكل موسم لوحده. بعد الترحيل لموسم جديد النتائج بترجع مقفولة لحد ما تفتحها</div></div><div class="sw" id="swRes" onclick="toggle('results')"><i></i></div></div>
    </div>
 
@@ -248,7 +250,7 @@ function refresh(){
   $('tiles').innerHTML=h;
   if(G)G.from('#tiles .tile',{y:16,opacity:0,duration:.45,stagger:.05,ease:'back.out(1.4)'});
   window.SEASON=Number(d.season)||window.SEASON||0;
-  $('swOpen').classList.toggle('on',!!d.open);
+  $('swOpen').classList.toggle('on',!!d.open);$('swLate').classList.toggle('on',!!d.late);regState(d);
   $('swRes').classList.toggle('on',!!d.results);$('seasonLbl').textContent='(موسم '+(d.season||'')+')';
  });
  admin('review').then(function(r){
@@ -261,12 +263,13 @@ function refresh(){
 }
 function rvAct(x){var id=esc(x[0]);return '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="rvl_'+id+'" style="padding:6px;border-radius:8px;border:1px solid #cfd8d3;font-family:inherit">'+LEVELS.map(function(n){return '<option'+(n===x[3]?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select><button class="btn g" style="width:auto;padding:6px 12px;font-size:13px" onclick="rvDo(\''+id+'\',1)">نقله لمستواه الصح</button><button class="btn" style="width:auto;padding:6px 12px;font-size:13px;background:#eef2ef;color:#0f4d3a" onclick="rvDo(\''+id+'\',0)">اعتماد كما هو</button></div>'}
 function rvDo(id,mv){var lv=mv?$('rvl_'+id).value:'';admin('reviewAct',{id:id,level:lv}).then(function(r){if(!r.ok){alert(r.msg||'ماحصلش');return}refresh();loadRoster()})}
+function regState(d){var e=$('regState');if(!e)return;e.innerHTML=d.late?'<span style="color:#b98f36">● المفتوح دلوقتي: تسجيل المتخلفين'+(d.lateCount?' ('+d.lateCount+' متخلف)':'')+' | التسجيل العادي مقفول</span>':d.open?'<span style="color:#0f4d3a">● المفتوح دلوقتي: التسجيل العادي</span>':'<span style="color:#b9382b">● كل التسجيل مقفول</span>'}
 function toggle(k){
- var el=k==='open'?$('swOpen'):$('swRes'),on=!el.classList.contains('on');
+ var el=k==='open'?$('swOpen'):k==='late'?$('swLate'):$('swRes'),on=!el.classList.contains('on');
  el.classList.toggle('on',on);
  admin('toggle',{key:k,value:on}).then(function(r){
   if(!r.ok){el.classList.toggle('on',!on);alert(r.msg);return}
-  if(r.data){$('swOpen').classList.toggle('on',!!r.data.open);$('swRes').classList.toggle('on',!!r.data.results)}
+  if(r.data){$('swOpen').classList.toggle('on',!!r.data.open);$('swLate').classList.toggle('on',!!r.data.late);$('swRes').classList.toggle('on',!!r.data.results);regState(r.data)}
  });
 }
 var ROSTER=[],LEVELS=[];
