@@ -85,7 +85,7 @@ tbody tr:hover{background:#fbf8f0}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}
 @page{size:A4 portrait;margin:10mm}
-.ps{page-break-after:always;page-break-inside:avoid;break-inside:avoid}.ps:last-child{page-break-after:auto}
+.ps{page-break-inside:auto;break-inside:auto}.ps+.ps{page-break-before:always}
 .ps table{page-break-inside:auto}.ps thead{display:table-header-group}.ps tr{page-break-inside:avoid;break-inside:avoid}
 .ps h2{font-size:18px;color:#0f4d3a;text-align:center;margin-bottom:2px}.ps .pm{text-align:center;font-size:12px;color:#555;margin-bottom:10px}
 .ps table{font-size:11px}.ps th{background:#0f4d3a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -279,24 +279,17 @@ function printSheet(){
  var types={sheikh:'كشف المشايخ',publish:'كشف النشر',announce:'كشف إعلان النتائج',viol:'كشف المخالفين',roster:'كشف المتسابقين'};
  var finish=function(pages,rows,extra){
   $('printArea').innerHTML=pages;
-  var np=pages.split('class="ps"').length-1;
-  msg.textContent=(extra?extra+' - ':'')+rows+' صف في '+np+' صفحة';
+  msg.textContent=(extra?extra+' - ':'')+rows+' صف';
   if(G)G.from('#printArea .ps',{opacity:0,y:10,duration:.35,stagger:.05});
   setTimeout(function(){window.print()},250);
  };
- var PER=20;
- var pageHtml=function(title,th,trs,pn,pagesTotal){
-  return '<div class="ps"><h2>'+title+'</h2><div class="pm">مسابقة القرآن الكريم - الملعب'+(pagesTotal?' - صفحة '+pn+' من '+pagesTotal:'')+'</div>'+
-   '<table><thead><tr>'+th+'</tr></thead><tbody>'+trs+'</tbody></table></div>';
- };
+
  var paginate=function(title,th,rowsArr){
-  var pages=[],total=Math.max(1,Math.ceil(rowsArr.length/PER));
-  for(var p=0;p<total;p++){
-   var chunk=rowsArr.slice(p*PER,(p+1)*PER);
-   var trs=chunk.map(function(c,i){return '<tr><td>'+(p*PER+i+1)+'</td>'+c+'</tr>'}).join('');
-   pages.push(pageHtml(title,'<th>#</th>'+th,trs,p+1,total));
-  }
-  return pages.join('');
+  var n=rowsArr.length;
+  if(!n)return '<div class="ps"><h2>'+title+'</h2><div class="pm">مسابقة القرآن الكريم - الملعب</div><div style="text-align:center;font-size:13px;color:#777;margin-top:14px">مفيش صفوف</div></div>';
+  var trs=rowsArr.map(function(c,i){return '<tr><td>'+(i+1)+'</td>'+c+'</tr>'}).join('');
+  return '<div class="ps"><h2>'+title+'</h2><div class="pm">مسابقة القرآن الكريم - الملعب · '+n+' صف</div>'+
+   '<table><thead><tr><th>#</th>'+th+'</tr></thead><tbody>'+trs+'</tbody></table></div>';
  };
  var go=function(){
   if(k==='viol'){
