@@ -46,6 +46,7 @@ h1{color:#fff;font-size:24px;font-weight:900}
 .sw i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .sw.on{background:var(--g2)}
 .sw.busy{opacity:.45;pointer-events:none}
+.sw.unk{background:repeating-linear-gradient(45deg,#e4ddca,#e4ddca 6px,#f1ecdd 6px,#f1ecdd 12px)}.sw.unk i{opacity:0}
 .sw.busy i{animation:swp 1s infinite alternate}
 @keyframes swp{from{transform:scale(.8)}to{transform:scale(1)}}
 .ld{color:#6b7a75;font-size:13px;padding:8px 2px;grid-column:1/-1}
@@ -136,10 +137,10 @@ tbody tr:hover{background:#fbf8f0}
    </div>
    <div class="sect">
     <h3>التحكم</h3>
-    <div class="row"><div><div class="t">التسجيل مفتوح</div><div class="d">لو مقفول، أي حد بيدخل الموقع هيشوف رسالة إن التسجيل مغلق</div></div><div class="sw" id="swOpen" onclick="toggle('open')"><i></i></div></div>
-    <div class="row"><div><div class="t">تسجيل المتخلفين</div><div class="d">لمن يحضر يوم الامتحان. فتحه بيقفل التسجيل العادي، وقفله مبيفتحش التسجيل العادي لوحده</div></div><div class="sw" id="swLate" onclick="toggle('late')"><i></i></div></div>
+    <div class="row"><div><div class="t">التسجيل مفتوح</div><div class="d">لو مقفول، أي حد بيدخل الموقع هيشوف رسالة إن التسجيل مغلق</div></div><div class="sw busy unk" id="swOpen" onclick="toggle('open')"><i></i></div></div>
+    <div class="row"><div><div class="t">تسجيل المتخلفين</div><div class="d">لمن يحضر يوم الامتحان. فتحه بيقفل التسجيل العادي، وقفله مبيفتحش التسجيل العادي لوحده</div></div><div class="sw busy unk" id="swLate" onclick="toggle('late')"><i></i></div></div>
     <div id="regState" style="margin:6px 2px 2px;font-weight:800;font-size:13px"></div>
-    <div class="row"><div><div class="t">النتائج مفتوحة <span id="seasonLbl" style="color:#b98f36"></span></div><div class="d">التحكم لكل موسم لوحده. بعد الترحيل لموسم جديد النتائج بترجع مقفولة لحد ما تفتحها</div></div><div class="sw" id="swRes" onclick="toggle('results')"><i></i></div></div>
+    <div class="row"><div><div class="t">النتائج مفتوحة <span id="seasonLbl" style="color:#b98f36"></span></div><div class="d">التحكم لكل موسم لوحده. بعد الترحيل لموسم جديد النتائج بترجع مقفولة لحد ما تفتحها</div></div><div class="sw busy unk" id="swRes" onclick="toggle('results')"><i></i></div></div>
    </div>
 
    <div class="acc" id="accSearch">
@@ -168,10 +169,10 @@ tbody tr:hover{background:#fbf8f0}
    </div>
 
    <div class="acc" id="accRoll">
-    <button class="acch" onclick="accToggle('accRoll')"><span>ترحيل الفائزين للمستوى الأعلى</span><i class="chev">▾</i></button>
+    <button class="acch" onclick="accToggle('accRoll')"><span>ترحيل الموسم (الفائزين والمسجلين)</span><i class="chev">▾</i></button>
     <div class="accb"><div class="accin">
-     <div class="d" style="font-size:13px;color:#6b7a75;margin-bottom:8px">اكتب "تم التكريم" في عمود الموسم الثالث في الشيت للفائزين، وبعدها اضغط معاينة. مفيش حاجة بتتغير قبل ما تأكد.</div>
-     <div class="acts"><button class="btn g" onclick="rollPrev()">معاينة الترحيل</button><button class="btn p hidden" id="rollGo" onclick="rollApply()">تأكيد الترحيل</button></div>
+     <div class="d" style="font-size:13px;color:#6b7a75;margin-bottom:8px">الترحيل بينقل الفائزين المكرّمين للمستوى الأعلى، وبينقل كل المسجلين للموسم الجديد للموسم الحالي. اكتب "تم التكريم" في عمود الموسم الثالث في الشيت للفائزين، وبعدها اضغط معاينة. مفيش حاجة بتتغير قبل ما تأكد.</div>
+     <div class="acts"><button class="btn g" onclick="rollPrev()">معاينة ترحيل الموسم</button><button class="btn p hidden" id="rollGo" onclick="rollApply()">تأكيد ترحيل الموسم</button></div>
      <div id="rollOut" style="margin-top:10px;font-size:13px"></div>
     </div></div>
    </div>
@@ -253,7 +254,7 @@ function tile(v,l){return '<div class="tile"><b>'+v+'</b><span>'+l+'</span></div
 var STATE=null,STATE_OK=false,TBUSY=false;
 function setBusy(on){['swOpen','swLate','swRes'].forEach(function(i){var e=$(i);if(e)e.classList.toggle('busy',on)})}
 function applyState(d){
- STATE=d;STATE_OK=true;
+ STATE=d;STATE_OK=true;['swOpen','swLate','swRes'].forEach(function(i){$(i).classList.remove('unk')});
  $('swOpen').classList.toggle('on',!!d.open);$('swLate').classList.toggle('on',!!d.late);$('swRes').classList.toggle('on',!!d.results);regState(d);
  setBusy(false);
 }
@@ -276,7 +277,7 @@ function renderTiles(d,anim){
 }
 function quietStats(){admin('stats').then(function(r){if(r&&r.ok&&r.data&&!TBUSY)renderTiles(r.data,false)})}
 function refresh(){
- STATE_OK=false;setBusy(true);
+ STATE_OK=false;setBusy(true);['swOpen','swLate','swRes'].forEach(function(i){$(i).classList.add('unk')});
  $('tiles').innerHTML='<div class="ld">جاري تحميل الإحصائيات...</div>';
  $('regState').innerHTML='<span style="color:#6b7a75">جاري تحميل حالة التسجيل...</span>';
  admin('init').then(function(r){
@@ -331,7 +332,7 @@ function seasonLabels(){
          [ 'الموسم الثالث'+(S?' ('+S+')':'')+' <span style="color:#b98f36;font-size:11px;font-weight:800">الحالي</span>',12],
          [ 'الأربعين النووية',13]];
 }
-function showHist(x){var h='<div class="card" style="margin-top:10px;background:#fbf9f3"><b style="color:#0f4d3a;font-size:16px">'+esc(x[1])+'</b><div style="font-size:13px;color:#6b7a75;margin:4px 0 8px">المستوى الحالي: '+esc(x[3])+' | السن: '+esc(x[2])+' | '+esc(x[5]||'')+(x[9]?' | ملاحظات: '+esc(x[9]):'')+'</div>';(x[14]==='2'?h+='<div class="row" style="margin-bottom:6px"><div class="t">الموسم القادم</div><div><span style="color:#0f4d3a;font-weight:800">✓ مسجل</span></div></div>':0);seasonLabels().forEach(function(p){var v=String(x[p[1]]||'');if(p[1]==12&&v.trim()==='تم التكريم')v='تم التكريم ('+x[3]+')';if(p[1]==12&&x[14]==='0'){h+='<div class="row" style="margin-bottom:6px"><div class="t">'+p[0]+'</div><div><span style="color:#b9382b;font-weight:800">لم يشترك</span></div></div>';return}h+='<div class="row" style="margin-bottom:6px"><div class="t">'+p[0]+'</div><div>'+(v.indexOf('تم التكريم')>-1?'<span style="color:#b98f36;font-weight:800">★ '+esc(v)+'</span>':(v?esc(v):'<span style="color:#9aa8a3">لا يوجد</span>'))+'</div></div>'});$('hist').innerHTML=h+'<div id="harch" style="font-size:13px;color:#6b7a75;margin-top:8px">بجيب الأرشيف...</div></div>';admin('history',{nid:x[4],name:x[1]}).then(function(r){var e=$('harch');if(!e)return;if(!r.ok||!r.rows.length){e.textContent='مفيش مواسم قديمة مؤرشفة لحد دلوقتي';return}e.innerHTML='<b>المواسم المؤرشفة:</b>'+r.rows.map(function(a){if(!a.joined)return '<div class="row" style="margin:6px 0"><div class="t">موسم '+esc(a.year)+'</div><div style="color:#b9382b;font-weight:800">لم يشترك</div></div>';return '<div class="row" style="margin:6px 0"><div class="t">موسم '+esc(a.year)+'</div><div>'+esc(a.level)+(a.score?' | الدرجة '+esc(a.score):'')+(String(a.s3).indexOf('تم التكريم')>-1?' <span style="color:#b98f36;font-weight:800">★ '+(/\(/.test(String(a.s3))?esc(a.s3):'تم التكريم ('+esc(a.level)+')')+'</span>':'')+'</div></div>'}).join('')})}
+function showHist(x){var h='<div class="card" style="margin-top:10px;background:#fbf9f3"><b style="color:#0f4d3a;font-size:16px">'+esc(x[1])+'</b><div style="font-size:13px;color:#6b7a75;margin:4px 0 8px">المستوى الحالي: '+esc(x[3])+' | السن: '+esc(x[2])+' | '+esc(x[5]||'')+(x[9]?' | ملاحظات: '+esc(x[9]):'')+'</div>';(x[14]==='2'?h+='<div class="row" style="margin-bottom:6px"><div class="t">الموسم القادم</div><div><span style="color:#0f4d3a;font-weight:800">✓ مسجل</span></div></div>':0);seasonLabels().forEach(function(p){var v=String(x[p[1]]||'');if(p[1]==12&&v.trim()==='تم التكريم')v='تم التكريم ('+x[3]+')';if(p[1]==12&&x[14]==='0'){h+='<div class="row" style="margin-bottom:6px"><div class="t">'+p[0]+'</div><div><span style="color:#b9382b;font-weight:800">لم يشترك</span></div></div>';return}var sc=(p[1]==12&&String(x[8]||'').trim())?'<span style="color:#0f4d3a;font-weight:800">الدرجة: '+esc(String(x[8]).trim())+'</span>':'';var c=(v.indexOf('تم التكريم')>-1?'<span style="color:#b98f36;font-weight:800">★ '+esc(v)+'</span>':(v?esc(v):(sc?'':'<span style="color:#9aa8a3">لا يوجد</span>')));h+='<div class="row" style="margin-bottom:6px"><div class="t">'+p[0]+'</div><div>'+sc+(sc&&c?' | ':'')+c+'</div></div>'});$('hist').innerHTML=h+'<div id="harch" style="font-size:13px;color:#6b7a75;margin-top:8px">بجيب الأرشيف...</div></div>';admin('history',{nid:x[4],name:x[1]}).then(function(r){var e=$('harch');if(!e)return;if(!r.ok||!r.rows.length){e.textContent='مفيش مواسم قديمة مؤرشفة لحد دلوقتي';return}e.innerHTML='<b>المواسم المؤرشفة:</b>'+r.rows.map(function(a){if(!a.joined)return '<div class="row" style="margin:6px 0"><div class="t">موسم '+esc(a.year)+'</div><div style="color:#b9382b;font-weight:800">لم يشترك</div></div>';return '<div class="row" style="margin:6px 0"><div class="t">موسم '+esc(a.year)+'</div><div>'+esc(a.level)+(a.score?' | الدرجة '+esc(a.score):'')+(String(a.s3).indexOf('تم التكريم')>-1?' <span style="color:#b98f36;font-weight:800">★ '+(/\(/.test(String(a.s3))?esc(a.s3):'تم التكريم ('+esc(a.level)+')')+'</span>':'')+'</div></div>'}).join('')})}
 function fillLevels(lv){LEVELS=lv.map(function(l){return l.name});var w=$('wlevel');if(w)w.innerHTML=LEVELS.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');var sel=$('plevel'),cur=sel.value;sel.innerHTML='<option value="">كل المستويات (صفحة لكل مستوى)</option>'+LEVELS.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');sel.value=cur}
 function printSheet(){
  var k=$('pkind').value,lv=$('plevel').value,msg=$('pmsg');
@@ -372,9 +373,9 @@ function printSheet(){
  };
  if(!ROSTER.length){admin('export',{kind:'roster'}).then(function(r){if(!r.ok){msg.textContent=r.msg||'';return}ROSTER=r.rows;go()})}else go();
 }
-function rollView(r){var h='<b>'+r.moved+' متسابق '+(r.applied?'اتنقلوا':'هيتنقلوا')+' (مكرّمين ومسجلين الموسم ده)</b>';if(r.list&&r.list.length)h+='<table><tbody>'+r.list.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+' ← '+esc(x[3])+'</td></tr>'}).join('')+'</tbody></table>';if(r.pending&&r.pending.length)h+='<div style="margin-top:10px"><b style="color:#b98f36">مكرّمين مش مسجلين (مستنيين): '+r.pending.length+'</b><div style="font-size:12px;color:#6b7a75;margin:2px 0 4px">مبيتنقلوش دلوقتي، وبيفضلوا مكرّمين لحد ما يسجلوا.</div><table><tbody>'+r.pending.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+' ← '+esc(x[3])+' (مستني)</td></tr>'}).join('')+'</tbody></table></div>';if(r.skipped&&r.skipped.length)h+='<div style="color:#b9382b;margin-top:6px">متخطّين: '+r.skipped.map(function(x){return esc(x[1])+' ('+esc(x[2])+')'}).join('، ')+'</div>';$('rollOut').innerHTML=h}
+function rollView(r){var h='<b>'+r.moved+' متسابق '+(r.applied?'اتنقلوا':'هيتنقلوا')+' (فائزين مكرّمين للمستوى الأعلى، ومسجلين للموسم الجديد)</b>';if(r.list&&r.list.length)h+='<table><tbody>'+r.list.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+' ← '+esc(x[3])+'</td></tr>'}).join('')+'</tbody></table>';if(r.pending&&r.pending.length)h+='<div style="margin-top:10px"><b style="color:#b98f36">مكرّمين مش مسجلين (مستنيين): '+r.pending.length+'</b><div style="font-size:12px;color:#6b7a75;margin:2px 0 4px">مبيتنقلوش دلوقتي، وبيفضلوا مكرّمين لحد ما يسجلوا.</div><table><tbody>'+r.pending.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+' ← '+esc(x[3])+' (مستني)</td></tr>'}).join('')+'</tbody></table></div>';if(r.skipped&&r.skipped.length)h+='<div style="color:#b9382b;margin-top:6px">متخطّين: '+r.skipped.map(function(x){return esc(x[1])+' ('+esc(x[2])+')'}).join('، ')+'</div>';$('rollOut').innerHTML=h}
 function rollPrev(){admin('rolloverPreview').then(function(r){if(!r.ok){if(r.auth)logout();else{$('rollOut').innerHTML='<b style="color:#b9382b">'+esc(r.msg||'')+'</b>';$('rollGo').classList.add('hidden')}return}rollView(r);$('rollOut').insertAdjacentHTML('afterbegin','<div style="color:#6b7a75;margin-bottom:6px">قبل الترحيل هيتعمل نسخة محفوظة اسمها <b>'+esc(r.archive)+'</b> ومش هتتمسح أبدا. وبعد الترحيل الموسم هيبقى '+(Number(r.season)+1)+' والنتائج مقفولة والدرجات فاضية.</div>');$('rollGo').classList.toggle('hidden',!r.moved)})}
-function rollApply(){if(!confirm('تحذير: هيتم أرشفة بيانات الموسم الحالي الأول، وبعدين نقل الفائزين للمستويات الجديدة وتصفير الدرجات للموسم الجديد. نكمل؟'))return;admin('rolloverApply').then(function(r){if(!r.ok){if(r.auth)logout();else $('rollOut').innerHTML='<b style="color:#b9382b">'+esc(r.msg||'')+'</b>';return}rollView(r);$('rollGo').classList.add('hidden');refresh()})}
+function rollApply(){if(!confirm('تحذير: هيتم أرشفة بيانات الموسم الحالي الأول، وبعدين نقل الفائزين للمستوى الأعلى ونقل كل المسجلين للموسم الجديد وتصفير الدرجات. نكمل؟'))return;admin('rolloverApply').then(function(r){if(!r.ok){if(r.auth)logout();else $('rollOut').innerHTML='<b style="color:#b9382b">'+esc(r.msg||'')+'</b>';return}rollView(r);$('rollGo').classList.add('hidden');refresh()})}
 
 
 function accToggle(id){
