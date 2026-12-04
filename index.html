@@ -102,7 +102,6 @@ button{position:relative;overflow:hidden}
  </div>
  <div class="res hidden" id="res"><div id="rclosed" class="hidden" style="text-align:center;padding:14px 6px"><div class="rbig">النتائج لم تُعلن بعد</div><p style="color:var(--mut);margin:10px 10px 0;line-height:1.7">هتظهر هنا يوم الحفل بإذن الله. ارجع للصفحة في الميعاد واكتب رقمك القومي.</p></div><div id="ropen"><h2 class="stt" style="font-size:23px">نتيجتك</h2><p class="sts">اكتب رقمك القومي وهتظهر نتيجتك</p><div class="f" id="rnf"><input id="rn" placeholder=" " inputmode="numeric" maxlength="14"><label>الرقم القومي (14 رقم)</label></div><button class="btn p" id="rbtn" style="width:100%" onclick="getRes()">عرض النتيجة</button><div id="rmsg" style="margin-top:14px;font-weight:700"></div><div id="rout" style="margin-top:14px"></div></div></div>
 </div></main>
-<footer>إعداد وتقديم: حسين كحلة</footer>
 <script>
 var API_URL="https://script.google.com/macros/s/AKfycbzprM4e17LDUemlOz_4ApAW3lBiyG8GOvXvXhCJeamO3f_Hf4jkirOWIsJsIZBteiQ8aw/exec";
 function call_(action,data){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:action,data:data})}).then(function(r){return r.json()})}
