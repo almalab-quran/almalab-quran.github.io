@@ -208,9 +208,11 @@ function printSheet(){
   var head,body='',n=0;
   if(k==='viol'){
    var max={};
+   $('pmsg').textContent='';
    admin('export',{kind:'violators'}).then(function(v){
+    if(!v.ok){$('pmsg').textContent=v.msg||'';return}
     var h='<div class="ps"><h2>كشف المخالفين</h2><div class="pm">مسابقة القرآن الكريم - الملعب</div><table><thead><tr><th>#</th><th>الرقم</th><th>الاسم</th><th>السن</th><th>المستوى</th><th>السبب</th></tr></thead><tbody>'+v.rows.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td><td>'+esc(x[4])+'</td></tr>'}).join('')+'</tbody></table></div>';
-    $('printArea').innerHTML=h;$('pmsg').textContent=v.rows.length+' حالة';setTimeout(function(){window.print()},300)});
+    $('printArea').innerHTML=h;$('pmsg').textContent=v.rows.length+' حالة مخالفة';setTimeout(function(){window.print()},300)});
    return;
   }
   var pages=list.map(function(name){
@@ -221,7 +223,7 @@ function printSheet(){
    var tb=rr.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td>'+(k==='announce'?'':'<td>'+esc(x[2])+'</td><td>'+esc(x[5])+'</td>')+(k==='publish'?'':'<td class="sc">'+(k==='announce'?esc(x[8]):'')+'</td>')+'</tr>'}).join('');
    return '<div class="ps"><h2>'+types[k]+' - '+esc(name)+'</h2><div class="pm">مسابقة القرآن الكريم - الملعب - '+rr.length+' متسابق</div><table><thead><tr>'+th+'</tr></thead><tbody>'+tb+'</tbody></table></div>';
   });
-  $('printArea').innerHTML=pages.join('');$('pmsg').textContent=n+' متسابق في '+list.length+' صفحة/صفحات';
+  $('printArea').innerHTML=pages.join('');$('pmsg').textContent=(k==='announce'?'اللي لهم درجات بس: ':'')+n+' متسابق في '+list.length+' صفحة/صفحات';
   setTimeout(function(){window.print()},300);
  });
 }
