@@ -280,8 +280,7 @@ function printSheet(){
  var finish=function(pages,rows,extra){
   $('printArea').innerHTML=pages;
   msg.textContent=(extra?extra+' - ':'')+rows+' صف';
-  if(G)G.from('#printArea .ps',{opacity:0,y:10,duration:.35,stagger:.05});
-  setTimeout(function(){window.print()},250);
+  setTimeout(function(){window.print()},320);
  };
 
  var paginate=function(title,th,rowsArr){
