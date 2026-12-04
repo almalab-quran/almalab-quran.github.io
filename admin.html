@@ -381,9 +381,9 @@ function upFromAOA(aoa){
   var line=aoa[i].join(' ');
   if(line.indexOf('اسم')>-1&&(line.indexOf('درجة')>-1||line.toLowerCase().indexOf('score')>-1)){hi=i;break}
  }
- var ci={name:0,score:1,nid:-1};
+ var ci={name:0,score:1,nid:-1,level:-1};
  if(hi>=0){
-  aoa[hi].forEach(function(c,k){var v=String(c||'');if(v.indexOf('اسم')>-1&&ci.name===0)ci.name=k;if((v.indexOf('درجة')>-1||v.toLowerCase().indexOf('score')>-1))ci.score=k;if(v.indexOf('قومي')>-1)ci.nid=k});
+  aoa[hi].forEach(function(c,k){var v=String(c||'');if(v.indexOf('اسم')>-1&&ci.name===0)ci.name=k;if((v.indexOf('درجة')>-1||v.toLowerCase().indexOf('score')>-1))ci.score=k;if(v.indexOf('قومي')>-1)ci.nid=k;if(v.indexOf('مستوى')>-1||v.indexOf('المستوي')>-1)ci.level=k});
  } else hi=-1;
  var out=[];
  for(i=hi+1;i<aoa.length;i++){
@@ -391,7 +391,7 @@ function upFromAOA(aoa){
   var sc=String(r[ci.score]==null?'':r[ci.score]).trim();
   var nid=ci.nid>-1?String(r[ci.nid]==null?'':r[ci.nid]).trim():'';
   if(!nm&&!sc)continue;
-  out.push({name:nm,score:sc,nid:nid.replace(/[^0-9]/g,'')});
+  out.push({name:nm,score:sc,nid:nid.replace(/[^0-9]/g,''),level:ci.level>-1?String(r[ci.level]==null?'':r[ci.level]).trim():''});
  }
  return out;
 }
@@ -480,33 +480,63 @@ function upRender(){
  if(u.length){
   h+='<div style="font-weight:800;color:#b98f36;margin:12px 0 6px">محتاج تأكيد ('+u.length+')</div>';
   h+=u.map(function(r,ix){
-   var opts='<option value="">تخطي</option>'+r.cands.map(function(c){return '<option value="'+esc(c.num)+'">'+esc(c.name)+' ('+esc(c.level)+'، '+c.sim+'%)</option>'}).join('');
-   return '<div class="cardrow"><div class="cn">'+esc(r.name)+'</div><div class="cl"><b>الدرجة:</b> '+esc(r.score||'-')+'<br><select class="sel" data-score="'+esc(r.score)+'" style="margin-top:6px;font-size:13px">'+opts+'</select></div></div>';
+   var opts='<option value="">تخطي</option><option value="NEW">➕ إضافة كمتسابق جديد</option>'+r.cands.map(function(c){return '<option value="'+esc(c.num)+'">'+esc(c.name)+' ('+esc(c.level)+'، '+c.sim+'%)</option>'}).join('');
+   return '<div class="cardrow"><div class="cn">'+esc(r.name)+'</div><div class="cl"><b>الدرجة:</b> '+esc(r.score||'-')+'<br><select class="sel" data-score="'+esc(r.score)+'" data-name="'+esc(r.name)+'" data-nid="'+esc(r.nid||'')+'" onchange="upSum()" style="margin-top:6px;font-size:13px">'+opts+'</select><span class="lvwrap" style="display:none"> '+upLvSel(r.level)+'</span></div></div>';
   }).join('');
  }
  if(x.length){
   h+='<div style="font-weight:800;color:#b9382b;margin:12px 0 6px">مش موجود في الشيت ('+x.length+')</div>';
-  h+=x.map(function(r){return '<div class="cardrow"><div class="cn">'+esc(r.name)+'</div><div class="cl"><b>الدرجة:</b> '+esc(r.score||'-')+' · مفيش اسم قريب منه</div></div>'}).join('');
+  h+='<div style="margin:0 0 8px"><button type="button" class="btn p" style="font-size:13px;padding:8px 14px;width:auto" onclick="upAllNew(true)">➕ إضافة الكل كمتسابقين جدد</button> <button type="button" class="btn g" style="font-size:13px;padding:8px 14px;width:auto" onclick="upAllNew(false)">إلغاء الكل</button></div>';
+  h+=x.map(function(r){return '<div class="cardrow"><div class="cn">'+esc(r.name)+'</div><div class="cl"><b>الدرجة:</b> '+esc(r.score||'-')+' · مفيش اسم قريب منه<br><label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px"><input type="checkbox" class="upNew" data-name="'+esc(r.name)+'" data-score="'+esc(r.score)+'" data-nid="'+esc(r.nid||'')+'" onchange="upSum()" style="width:18px;height:18px"> <b style="color:#0f4d3a">إضافة كمتسابق جديد</b></label><span class="lvwrap" style="display:none"> '+upLvSel(r.level)+'</span></div></div>'}).join('');
  }
+ h='<div id="upNewSum" style="display:none;background:#fff8e6;border:1.5px solid #b98f36;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;color:#6b5314;font-weight:700"></div>'+h;
  $('upOut').innerHTML=h;
- $('upActs').classList.toggle('hidden',!(m.length||u.length));
+ $('upActs').classList.toggle('hidden',!(m.length||u.length||x.length));
  if(G)G.from('#upOut .cardrow',{opacity:0,y:8,duration:.3,stagger:.02});
+}
+function upLvSel(cur){
+ return '<select class="sel upLv" onchange="upSum()" style="font-size:13px;margin-top:6px"><option value="">اختار المستوى</option>'+((UP&&UP.levels)||[]).map(function(l){return '<option'+(l===cur?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>';
+}
+function upAllNew(on){
+ Array.prototype.forEach.call(document.querySelectorAll('#upOut .upNew'),function(c){c.checked=on});upSum();
+}
+function upNewList(){
+ var out=[];
+ Array.prototype.forEach.call(document.querySelectorAll('#upOut .upNew'),function(c){
+  var w=c.parentNode.parentNode.querySelector('.lvwrap');w.style.display=c.checked?'':'none';
+  if(c.checked)out.push({name:c.getAttribute('data-name'),score:c.getAttribute('data-score'),nid:c.getAttribute('data-nid'),level:w.querySelector('.upLv').value});
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('#upOut select[data-name]'),function(s){
+  var w=s.parentNode.querySelector('.lvwrap');var isn=s.value==='NEW';w.style.display=isn?'':'none';
+  if(isn)out.push({name:s.getAttribute('data-name'),score:s.getAttribute('data-score'),nid:s.getAttribute('data-nid'),level:w.querySelector('.upLv').value});
+ });
+ return out;
+}
+function upSum(){
+ var l=upNewList(),b=$('upNewSum');if(!b)return;
+ if(!l.length){b.style.display='none';return}
+ var nl=l.filter(function(x){return !x.level}).length;
+ b.style.display='';
+ b.innerHTML='➕ هيتضاف '+l.length+' متسابق جديد (رقم تعريفي جديد، موسم '+esc(UP.season||'')+') عند التأكيد بس:<br>'+l.map(function(x){return '• '+esc(x.name)+' · '+(x.level?esc(x.level):'<span style="color:#b9382b">اختار المستوى</span>')+' · الدرجة '+esc(x.score||'-')}).join('<br>')+(nl?'<br><span style="color:#b9382b">لازم تختار المستوى لـ '+nl+' قبل التأكيد</span>':'');
 }
 function upApply(){
  if(!UP)return;
  var items=[],skipped=0;
  (UP.matched||[]).forEach(function(r){if(String(r.score).trim()===''){skipped++;return}items.push({num:r.num,score:r.score})});
+ var nl=upNewList();
+ if(nl.some(function(x){return !x.level})){$('upMsg').style.color='#b9382b';$('upMsg').textContent='اختار المستوى لكل متسابق جديد الأول';return}
+ nl.forEach(function(x){items.push({isNew:true,name:x.name,score:x.score,nid:x.nid,level:x.level})});
  Array.prototype.forEach.call(document.querySelectorAll('#upOut select[data-score]'),function(s){
-  if(!s.value){skipped++;return}
+  if(!s.value||s.value==='NEW'){if(!s.value)skipped++;return}
   items.push({num:s.value,score:s.getAttribute('data-score')});
  });
  if(!items.length){$('upMsg').style.color='#b9382b';$('upMsg').textContent='مفيش درجات جاهزة للكتابة';return}
- if(!confirm('هتتكتب '+items.length+' درجة في شيت موسم '+UP.season+'. نكمل؟'))return;
+ var nn=items.filter(function(i){return i.isNew}).length;if(!confirm('هتتكتب '+(items.length-nn)+' درجة في شيت موسم '+UP.season+(nn?' وهيتضاف '+nn+' متسابق جديد':'')+'. نكمل؟'))return;
  $('upMsg').style.color='#6b7a75';$('upMsg').textContent='بكتب...';
  admin('uploadApply',{items:items,overwrite:!!$('upOver').checked}).then(function(r){
   if(!r.ok){if(r.auth)logout();$('upMsg').style.color='#b9382b';$('upMsg').textContent=r.msg||'ماحصلش';return}
   $('upMsg').style.color='#0f4d3a';
-  $('upMsg').textContent='تم: '+r.written+' درجة اتكتبت، '+r.skipped+' اتخطت (عندها درجة)، '+r.missing+' مش موجود.';
+  $('upMsg').textContent='تم: '+r.written+' درجة اتكتبت، '+r.skipped+' اتخطت (عندها درجة)، '+r.missing+' مش موجود'+(r.added?'، واتضاف '+r.added+' متسابق جديد':'')+((r.addSkip&&r.addSkip.length)?' (اتخطى: '+r.addSkip.join('، ')+')':'')+'.';
   $('upActs').classList.add('hidden');$('upFile').value='';UP=null;refresh();
  });
 }
