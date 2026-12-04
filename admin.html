@@ -107,7 +107,10 @@ tbody tr:hover{background:#fbf8f0}
 
  <div id="dash" class="hidden">
   <div class="card">
-   <div class="grid" id="tiles"></div>
+   <div class="acc" id="accStats">
+    <button class="acch" onclick="accToggle('accStats')"><span>الإحصائيات</span><i class="chev">▾</i></button>
+    <div class="accb"><div class="accin"><div class="grid" id="tiles" style="margin-bottom:6px"></div></div></div>
+   </div>
    <div class="sect">
     <h3>التحكم</h3>
     <div class="row"><div><div class="t">التسجيل مفتوح</div><div class="d">لو مقفول، أي حد بيدخل الموقع هيشوف رسالة إن التسجيل مغلق</div></div><div class="sw" id="swOpen" onclick="toggle('open')"><i></i></div></div>
