@@ -167,6 +167,20 @@ tbody tr:hover{background:#fbf8f0}
     </div></div>
    </div>
 
+   <div class="acc" id="accUp">
+    <button class="acch" onclick="accToggle('accUp')"><span>رفع درجات الموسم</span><i class="chev">▾</i></button>
+    <div class="accb"><div class="accin">
+     <div class="d" style="font-size:12.5px;color:#6b7a75;margin-bottom:10px">ارفع ملف Excel أو CSV أو PDF فيه الاسم والدرجة (والرقم القومي لو موجود). الصور مش بتتقرأ من الصفحة؛ لو معاك صورة لكشف الدرجات ابعتها للمسؤول وهو يدخلها. هتشوف معاينة الأول: المتطابق، المشكوك فيه، واللي مش موجود. مفيش أي درجة بتتكتب قبل ما تضغط تأكيد.</div>
+     <input type="file" id="upFile" accept=".csv,.txt,.xlsx,.xls,.pdf" class="sel" onchange="upRead()">
+     <div id="upOut" style="margin-top:12px;font-size:13px"></div>
+     <div id="upActs" class="hidden" style="margin-top:12px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#6b7a75;margin-bottom:10px"><input type="checkbox" id="upOver" style="width:18px;height:18px"> استبدال الدرجات الموجودة (بدون كده، أي حد عنده درجة بالفعل هيتخطى)</label>
+      <button class="btn p" onclick="upApply()">تأكيد وكتابة الدرجات</button>
+     </div>
+     <div id="upMsg" style="margin-top:10px;font-weight:700;font-size:13px"></div>
+    </div></div>
+   </div>
+
    <div class="acc" id="accRev">
     <button class="acch" onclick="accToggle('accRev')"><span>طابور المراجعة (أسماء متشابهة)</span><i class="chev">▾</i></button>
     <div class="accb"><div class="accin">
@@ -319,6 +333,167 @@ function accToggle(id){
   a.classList.remove('open');
  }
 }
+
+var UP=null;
+function upLoadXLSX(cb){
+ if(window.XLSX)return cb(true);
+ var sc=document.createElement('script');
+ sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+ sc.onload=function(){cb(!!window.XLSX)};sc.onerror=function(){cb(false)};
+ document.head.appendChild(sc);
+}
+function upParseCSV(t){
+ var rows=[],row=[],cur='',q=false,i;
+ t=String(t||'').replace(/^\uFEFF/,'');
+ for(i=0;i<t.length;i++){
+  var c=t.charAt(i);
+  if(q){ if(c==='"'){ if(t.charAt(i+1)==='"'){cur+='"';i++} else q=false } else cur+=c }
+  else if(c==='"'){q=true}
+  else if(c===','){row.push(cur);cur=''}
+  else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur=''}
+  else if(c==='\r'){}
+  else cur+=c;
+ }
+ if(cur!==''||row.length){row.push(cur);rows.push(row)}
+ return upFromAOA(rows);
+}
+function upFromAOA(aoa){
+ if(!aoa||!aoa.length)return [];
+ var hi=-1,i,j;
+ for(i=0;i<Math.min(aoa.length,6);i++){
+  var line=aoa[i].join(' ');
+  if(line.indexOf('اسم')>-1&&(line.indexOf('درجة')>-1||line.toLowerCase().indexOf('score')>-1)){hi=i;break}
+ }
+ var ci={name:0,score:1,nid:-1};
+ if(hi>=0){
+  aoa[hi].forEach(function(c,k){var v=String(c||'');if(v.indexOf('اسم')>-1&&ci.name===0)ci.name=k;if((v.indexOf('درجة')>-1||v.toLowerCase().indexOf('score')>-1))ci.score=k;if(v.indexOf('قومي')>-1)ci.nid=k});
+ } else hi=-1;
+ var out=[];
+ for(i=hi+1;i<aoa.length;i++){
+  var r=aoa[i]||[];var nm=String(r[ci.name]==null?'':r[ci.name]).trim();
+  var sc=String(r[ci.score]==null?'':r[ci.score]).trim();
+  var nid=ci.nid>-1?String(r[ci.nid]==null?'':r[ci.nid]).trim():'';
+  if(!nm&&!sc)continue;
+  out.push({name:nm,score:sc,nid:nid.replace(/[^0-9]/g,'')});
+ }
+ return out;
+}
+function upLoadPDF(cb){
+ if(window.pdfjsLib)return cb(true);
+ var sc=document.createElement('script');
+ sc.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+ sc.onload=function(){
+  try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';cb(true)}catch(e){cb(false)}
+ };
+ sc.onerror=function(){cb(false)};
+ document.head.appendChild(sc);
+}
+function upReadPDF(file,done){
+ upLoadPDF(function(ok){
+  if(!ok){$('upOut').innerHTML='<div style="color:#b9382b">مش عارف أحمّل قارئ PDF. حوّل الملف Excel أو CSV.</div>';return}
+  var rd=new FileReader();
+  rd.onload=async function(){
+   try{
+    var doc=await pdfjsLib.getDocument({data:new Uint8Array(rd.result)}).promise;
+    var rows=[];
+    for(var p=1;p<=doc.numPages;p++){
+     var page=await doc.getPage(p);
+     var tc=await page.getTextContent();
+     var lines={};
+     tc.items.forEach(function(it){
+      if(!it.str||!it.str.trim())return;
+      var y=Math.round(it.transform[5]);
+      var key=null;
+      Object.keys(lines).forEach(function(k){if(Math.abs(Number(k)-y)<=3)key=k});
+      if(key===null){key=String(y);lines[key]=[]}
+      lines[key].push({x:it.transform[4],t:it.str.trim()});
+     });
+     Object.keys(lines).map(Number).sort(function(a,b){return b-a}).forEach(function(y){
+      var parts=lines[String(y)].sort(function(a,b){return a.x-b.x});
+      var nums=parts.filter(function(q){return /^[0-9]+([.,][0-9]+)?$/.test(q.t)});
+      var words=parts.filter(function(q){return !/^[0-9]+([.,][0-9]+)?$/.test(q.t)});
+      var name=words.map(function(q){return q.t}).join(' ').trim();
+      var score=nums.length?nums[0].t:'';
+      if(!name)return;
+      rows.push({name:name,score:score.replace(',','.'),nid:''});
+     });
+    }
+    done(rows);
+   }catch(e){$('upOut').innerHTML='<div style="color:#b9382b">الـ PDF مش مقروء. جرّب Excel أو CSV.</div>'}
+  };
+  rd.readAsArrayBuffer(file);
+ });
+}
+function upRead(){
+ var f=$('upFile').files[0];if(!f)return;
+ $('upOut').innerHTML='<div class="d">بقرأ الملف...</div>';$('upActs').classList.add('hidden');$('upMsg').textContent='';
+ var done=function(rows){
+  if(!rows.length){$('upOut').innerHTML='<div style="color:#b9382b">مفيش صفوف في الملف</div>';return}
+  $('upOut').innerHTML='<div class="d">باطابق الأسماء...</div>';
+  admin('uploadPreview',{rows:rows}).then(function(r){
+   if(!r.ok){if(r.auth)logout();$('upOut').innerHTML='<div style="color:#b9382b">'+esc(r.msg||'')+'</div>';return}
+   UP=r;upRender();
+  });
+ };
+ var ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(ext==='csv'||ext==='txt'){
+  var rd=new FileReader();rd.onload=function(){done(upParseCSV(rd.result))};rd.readAsText(f,'utf-8');return;
+ }
+ if(ext==='pdf'){upReadPDF(f,done);return}
+ upLoadXLSX(function(ok){
+  if(!ok){$('upOut').innerHTML='<div style="color:#b9382b">مش عارف أحمّل قارئ Excel. حوّل الملف CSV وجرب تاني.</div>';return}
+  var rb=new FileReader();rb.onload=function(){
+   try{
+    var wb=XLSX.read(new Uint8Array(rb.result),{type:'array'});
+    var sh=wb.Sheets[wb.SheetNames[0]];
+    done(upFromAOA(XLSX.utils.sheet_to_json(sh,{header:1,blankrows:false,raw:false})));
+   }catch(e){$('upOut').innerHTML='<div style="color:#b9382b">الملف مش مقروء</div>'}
+  };rb.readAsArrayBuffer(f);
+ });
+}
+function upRender(){
+ var m=UP.matched||[],u=UP.uncertain||[],x=UP.missing||[];
+ var h='<div class="cardrow" style="background:#fbf9f3"><b style="color:#0f4d3a">موسم '+esc(UP.season||'')+'</b><div class="cl">'
+  +'<b>'+m.length+'</b> متطابق · <b>'+u.length+'</b> محتاج تأكيد · <b>'+x.length+'</b> مش موجود · إجمالي '+UP.total+' صف</div></div>';
+ if(m.length){
+  h+='<div style="font-weight:800;color:#0f4d3a;margin:10px 0 6px">متطابق ('+m.length+')</div>';
+  h+=m.slice(0,60).map(function(r){return '<div class="cardrow"><div class="cn">'+esc(r.pname)+'</div><div class="cl"><b>الرقم:</b> '+esc(r.num)+' · <b>المستوى:</b> '+esc(r.level)+' · <b>الدرجة الجديدة:</b> '+esc(r.score||'-')+(r.old?' · <b>القديمة:</b> '+esc(r.old):'')+(r.how==='nid'?' · <i>مطابقة بالرقم القومي</i>':'')+'</div></div>'}).join('');
+  if(m.length>60)h+='<div class="d" style="font-size:12px;color:#84948e">معروض أول 60 من '+m.length+'</div>';
+ }
+ if(u.length){
+  h+='<div style="font-weight:800;color:#b98f36;margin:12px 0 6px">محتاج تأكيد ('+u.length+')</div>';
+  h+=u.map(function(r,ix){
+   var opts='<option value="">تخطي</option>'+r.cands.map(function(c){return '<option value="'+esc(c.num)+'">'+esc(c.name)+' ('+esc(c.level)+'، '+c.sim+'%)</option>'}).join('');
+   return '<div class="cardrow"><div class="cn">'+esc(r.name)+'</div><div class="cl"><b>الدرجة:</b> '+esc(r.score||'-')+'<br><select class="sel" data-score="'+esc(r.score)+'" style="margin-top:6px;font-size:13px">'+opts+'</select></div></div>';
+  }).join('');
+ }
+ if(x.length){
+  h+='<div style="font-weight:800;color:#b9382b;margin:12px 0 6px">مش موجود في الشيت ('+x.length+')</div>';
+  h+=x.map(function(r){return '<div class="cardrow"><div class="cn">'+esc(r.name)+'</div><div class="cl"><b>الدرجة:</b> '+esc(r.score||'-')+' · مفيش اسم قريب منه</div></div>'}).join('');
+ }
+ $('upOut').innerHTML=h;
+ $('upActs').classList.toggle('hidden',!(m.length||u.length));
+ if(G)G.from('#upOut .cardrow',{opacity:0,y:8,duration:.3,stagger:.02});
+}
+function upApply(){
+ if(!UP)return;
+ var items=[],skipped=0;
+ (UP.matched||[]).forEach(function(r){if(String(r.score).trim()===''){skipped++;return}items.push({num:r.num,score:r.score})});
+ Array.prototype.forEach.call(document.querySelectorAll('#upOut select[data-score]'),function(s){
+  if(!s.value){skipped++;return}
+  items.push({num:s.value,score:s.getAttribute('data-score')});
+ });
+ if(!items.length){$('upMsg').style.color='#b9382b';$('upMsg').textContent='مفيش درجات جاهزة للكتابة';return}
+ if(!confirm('هتتكتب '+items.length+' درجة في شيت موسم '+UP.season+'. نكمل؟'))return;
+ $('upMsg').style.color='#6b7a75';$('upMsg').textContent='بكتب...';
+ admin('uploadApply',{items:items,overwrite:!!$('upOver').checked}).then(function(r){
+  if(!r.ok){if(r.auth)logout();$('upMsg').style.color='#b9382b';$('upMsg').textContent=r.msg||'ماحصلش';return}
+  $('upMsg').style.color='#0f4d3a';
+  $('upMsg').textContent='تم: '+r.written+' درجة اتكتبت، '+r.skipped+' اتخطت (عندها درجة)، '+r.missing+' مش موجود.';
+  $('upActs').classList.add('hidden');$('upFile').value='';UP=null;refresh();
+ });
+}
+
 function animRows(sel){if(!G)return;var r=document.querySelectorAll(sel);if(r.length)G.from(r,{opacity:0,y:8,duration:.3,stagger:.02})}
 function initMotion(){
  if(!G)return;
