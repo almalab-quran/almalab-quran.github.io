@@ -255,10 +255,12 @@ function refresh(){
   if(!r.ok)return;var b=$('reviewBody');
   var vc=$('vcards');
   if(!r.rows.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a9a95">مفيش حاجة محتاجة مراجعة</td></tr>';if(vc)vc.innerHTML='<div class="cardrow">مفيش حاجة محتاجة مراجعة</div>';return}
-  b.innerHTML=r.rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+(x[2]||'')+'</td><td>'+(x[3]||'')+'</td><td>'+(x[5]||'')+'</td></tr>'}).join('');
-  if(vc)vc.innerHTML=r.rows.map(function(x){return '<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl"><b>الرقم:</b> '+esc(x[0])+' · <b>المستوى:</b> '+esc(x[3]||'')+' · <b>السن:</b> '+esc(x[2]||'')+'<br>'+esc(x[5]||'')+'</div></div>'}).join('');
+  b.innerHTML=r.rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+esc(x[1])+'</td><td>'+(x[2]||'')+'</td><td>'+esc(x[3]||'')+'</td><td>'+esc(x[5]||'')+'<br>'+rvAct(x)+'</td></tr>'}).join('');
+  if(vc)vc.innerHTML=r.rows.map(function(x){return '<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl"><b>الرقم:</b> '+esc(x[0])+' · <b>المستوى:</b> '+esc(x[3]||'')+' · <b>السن:</b> '+esc(x[2]||'')+'<br>'+esc(x[5]||'')+rvAct(x)+'</div></div>'}).join('');
  });
 }
+function rvAct(x){var id=esc(x[0]);return '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="rvl_'+id+'" style="padding:6px;border-radius:8px;border:1px solid #cfd8d3;font-family:inherit">'+LEVELS.map(function(n){return '<option'+(n===x[3]?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select><button class="btn g" style="width:auto;padding:6px 12px;font-size:13px" onclick="rvDo(\''+id+'\',1)">نقله لمستواه الصح</button><button class="btn" style="width:auto;padding:6px 12px;font-size:13px;background:#eef2ef;color:#0f4d3a" onclick="rvDo(\''+id+'\',0)">اعتماد كما هو</button></div>'}
+function rvDo(id,mv){var lv=mv?$('rvl_'+id).value:'';admin('reviewAct',{id:id,level:lv}).then(function(r){if(!r.ok){alert(r.msg||'ماحصلش');return}refresh();loadRoster()})}
 function toggle(k){
  var el=k==='open'?$('swOpen'):$('swRes'),on=!el.classList.contains('on');
  el.classList.toggle('on',on);
