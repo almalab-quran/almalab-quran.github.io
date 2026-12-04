@@ -18,6 +18,7 @@ body{font-family:Cairo,system-ui,sans-serif;background:var(--cream);color:var(--
 h1{color:#fff;font-size:24px;font-weight:900}
 .sub{color:var(--gold2);font-size:13px;text-align:center;margin-top:6px;font-weight:600}
 .wrap{max-width:1000px;margin:-66px auto 40px;padding:0 14px}
+#dash>.card{padding-top:80px}
 .card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 45px -18px rgba(15,77,58,.45);border:1px solid #eee5cf}
 .login{max-width:430px;margin:0 auto;text-align:center}
 .login h2{font-size:20px;color:var(--g);margin-bottom:6px}
@@ -31,7 +32,7 @@ h1{color:#fff;font-size:24px;font-weight:900}
 .btn.g{background:#eef3f0;color:var(--g);border:1px solid #d9e3dd}
 .btn:disabled{opacity:.6;cursor:default}
 .msg{margin-top:12px;font-weight:700;font-size:14px;color:#b9382b;min-height:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin-bottom:18px}
 .tile{background:linear-gradient(180deg,#fff,#fbf9f3);border:1px solid #eee5cf;border-radius:16px;padding:12px 8px;text-align:center}
 .tile b{display:block;font-size:22px;color:var(--g);font-weight:900}
 .tile span{font-size:13px;color:#7b8a85;font-weight:600}
@@ -248,7 +249,7 @@ function seasonLabels(){
  var S=Number(window.SEASON)||0,n=['الأول','الثاني','الثالث'];
  return [[ 'الموسم الأول'+(S?' ('+(S-2)+')':''),10],
          [ 'الموسم الثاني'+(S?' ('+(S-1)+')':''),11],
-         [ 'الموسم الثالث'+(S?' ('+S+')':'')+' (الحالي)',12],
+         [ 'الموسم الثالث'+(S?' ('+S+')':'')+' - الحالي',12],
          [ 'الأربعين النووية',13]];
 }
 function showHist(x){var h='<div class="card" style="margin-top:10px;background:#fbf9f3"><b style="color:#0f4d3a;font-size:16px">'+esc(x[1])+'</b><div style="font-size:13px;color:#6b7a75;margin:4px 0 8px">المستوى الحالي: '+esc(x[3])+' | السن: '+esc(x[2])+' | '+esc(x[5]||'')+(x[9]?' | ملاحظات: '+esc(x[9]):'')+'</div>';seasonLabels().forEach(function(p){var v=String(x[p[1]]||'');h+='<div class="row" style="margin-bottom:6px"><div class="t">'+p[0]+'</div><div>'+(v.indexOf('تم التكريم')>-1?'<span style="color:#b98f36;font-weight:800">★ '+esc(v)+'</span>':(v?esc(v):'<span style="color:#9aa8a3">لا يوجد</span>'))+'</div></div>'});$('hist').innerHTML=h+'<div id="harch" style="font-size:13px;color:#6b7a75;margin-top:8px">بجيب الأرشيف...</div></div>';admin('history',{nid:x[4],name:x[1]}).then(function(r){var e=$('harch');if(!e)return;if(!r.ok||!r.rows.length){e.textContent='مفيش مواسم قديمة مؤرشفة لحد دلوقتي';return}e.innerHTML='<b>المواسم المؤرشفة:</b>'+r.rows.map(function(a){return '<div class="row" style="margin:6px 0"><div class="t">موسم '+esc(a.year)+'</div><div>'+esc(a.level)+(a.score?' | الدرجة '+esc(a.score):'')+(String(a.s3).indexOf('تم التكريم')>-1?' <span style="color:#b98f36;font-weight:800">★ تم التكريم</span>':'')+'</div></div>'}).join('')})}
