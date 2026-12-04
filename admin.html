@@ -250,7 +250,7 @@ function seasonLabels(){
  var S=Number(window.SEASON)||0,n=['الأول','الثاني','الثالث'];
  return [[ 'الموسم الأول'+(S?' ('+(S-2)+')':''),10],
          [ 'الموسم الثاني'+(S?' ('+(S-1)+')':''),11],
-         [ 'الموسم الثالث'+(S?' ('+S+')':'')+' - الحالي',12],
+         [ 'الموسم الثالث'+(S?' ('+S+')':'')+' <span style="color:#b98f36;font-size:11px;font-weight:800">الحالي</span>',12],
          [ 'الأربعين النووية',13]];
 }
 function showHist(x){var h='<div class="card" style="margin-top:10px;background:#fbf9f3"><b style="color:#0f4d3a;font-size:16px">'+esc(x[1])+'</b><div style="font-size:13px;color:#6b7a75;margin:4px 0 8px">المستوى الحالي: '+esc(x[3])+' | السن: '+esc(x[2])+' | '+esc(x[5]||'')+(x[9]?' | ملاحظات: '+esc(x[9]):'')+'</div>';seasonLabels().forEach(function(p){var v=String(x[p[1]]||'');h+='<div class="row" style="margin-bottom:6px"><div class="t">'+p[0]+'</div><div>'+(v.indexOf('تم التكريم')>-1?'<span style="color:#b98f36;font-weight:800">★ '+esc(v)+'</span>':(v?esc(v):'<span style="color:#9aa8a3">لا يوجد</span>'))+'</div></div>'});$('hist').innerHTML=h+'<div id="harch" style="font-size:13px;color:#6b7a75;margin-top:8px">بجيب الأرشيف...</div></div>';admin('history',{nid:x[4],name:x[1]}).then(function(r){var e=$('harch');if(!e)return;if(!r.ok||!r.rows.length){e.textContent='مفيش مواسم قديمة مؤرشفة لحد دلوقتي';return}e.innerHTML='<b>المواسم المؤرشفة:</b>'+r.rows.map(function(a){return '<div class="row" style="margin:6px 0"><div class="t">موسم '+esc(a.year)+'</div><div>'+esc(a.level)+(a.score?' | الدرجة '+esc(a.score):'')+(String(a.s3).indexOf('تم التكريم')>-1?' <span style="color:#b98f36;font-weight:800">★ تم التكريم</span>':'')+'</div></div>'}).join('')})}
