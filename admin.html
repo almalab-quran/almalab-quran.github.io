@@ -45,6 +45,12 @@ h1{color:#fff;font-size:24px;font-weight:900}
 .sw{width:56px;height:30px;border-radius:99px;background:#dfd8c6;position:relative;cursor:pointer;transition:.25s;flex:none}
 .sw i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .sw.on{background:var(--g2)}
+.sw.busy{opacity:.45;pointer-events:none}
+.sw.busy i{animation:swp 1s infinite alternate}
+@keyframes swp{from{transform:scale(.8)}to{transform:scale(1)}}
+.ld{color:#6b7a75;font-size:13px;padding:8px 2px;grid-column:1/-1}
+.ld.err{color:#b9382b}
+.ld button{margin-inline-start:8px;border:1px solid #cfd8d3;background:#fff;border-radius:10px;padding:6px 12px;font-family:inherit;cursor:pointer}
 .sw.on i{right:29px}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -89,9 +95,10 @@ tbody tr:hover{background:#fbf8f0}
 .btn:hover{transform:translateY(-2px)}
 .btn:active{transform:scale(.97)}
 .tile{transition:transform .25s,box-shadow .25s}
-.tile:hover{transform:translateY(-3px);box-shadow:0 14px 28px -18px rgba(15,77,58,.5)}
+@media(hover:hover){.tile:hover{transform:translateY(-3px);box-shadow:0 14px 28px -18px rgba(15,77,58,.5)}}
 .acc{transition:transform .3s,border-color .3s,box-shadow .3s}
-.acc:hover{transform:translateY(-2px)}
+@media(hover:hover){.acc:hover{transform:translateY(-2px)}}
+.acch,.sw,.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .acch:active{transform:scale(.995)}
 .cardrow{transition:transform .2s,box-shadow .2s}
 .cardrow:hover{transform:translateY(-2px)}
@@ -220,7 +227,13 @@ tbody tr:hover{background:#fbf8f0}
 <script>
 var API="https://script.google.com/macros/s/AKfycbzprM4e17LDUemlOz_4ApAW3lBiyG8GOvXvXhCJeamO3f_Hf4jkirOWIsJsIZBteiQ8aw/exec";
 var G=window.gsap||null,TOK=sessionStorage.getItem('adm_tok')||'',$=function(i){return document.getElementById(i)};
-function api(action,data){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:action,data:data})}).then(function(r){return r.json()})}
+function api(action,data,_try){
+ _try=_try||0;
+ var ctl=window.AbortController?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},100000):null;
+ return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:action,data:data}),signal:ctl?ctl.signal:undefined})
+ .then(function(r){if(tm)clearTimeout(tm);return r.json()})
+ .catch(function(){if(tm)clearTimeout(tm);if(_try<1&&action==='admin'&&(data.action==='stats'||data.action==='review'||data.action==='recent'||data.action==='export'||data.action==='backup'))return api(action,data,_try+1);return {ok:false,net:true,msg:'مفيش اتصال أو السيرفر بطيء. جرب تاني.'}});
+}
 function admin(act,payload){return api('admin',{token:TOK,action:act,payload:payload||{}})}
 function doLogin(){
  var b=$('loginBtn');b.disabled=true;b.textContent='...';$('lmsg').textContent='';
@@ -237,10 +250,34 @@ function open_(){
 }
 function logout(){TOK='';sessionStorage.removeItem('adm_tok');$('dash').classList.add('hidden');$('loginCard').classList.remove('hidden');$('pw').value=''}
 function tile(v,l){return '<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>'}
+var STATE=null,STATE_OK=false,TBUSY=false;
+function setBusy(on){['swOpen','swLate','swRes'].forEach(function(i){var e=$(i);if(e)e.classList.toggle('busy',on)})}
+function applyState(d){
+ STATE=d;STATE_OK=true;
+ $('swOpen').classList.toggle('on',!!d.open);$('swLate').classList.toggle('on',!!d.late);$('swRes').classList.toggle('on',!!d.results);regState(d);
+ setBusy(false);
+}
+function loadReview(){
+ admin('review').then(function(r){
+  if(!r.ok)return;var b=$('reviewBody');
+  var vc=$('vcards');
+  if(!r.rows.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a9a95">مفيش حاجة محتاجة مراجعة</td></tr>';if(vc)vc.innerHTML='<div class="cardrow">مفيش حاجة محتاجة مراجعة</div>';return}
+  b.innerHTML=r.rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+esc(x[1])+'</td><td>'+(x[2]||'')+'</td><td>'+esc(x[3]||'')+'</td><td>'+esc(x[5]||'')+'<br>'+rvAct(x)+'</td></tr>'}).join('');
+  if(vc)vc.innerHTML=r.rows.map(function(x){return '<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl"><b>الرقم:</b> '+esc(x[0])+' · <b>المستوى:</b> '+esc(x[3]||'')+' · <b>السن:</b> '+esc(x[2]||'')+'<br>'+esc(x[5]||'')+rvAct(x)+'</div></div>'}).join('');
+ });
+}
 function refresh(){
+ STATE_OK=false;setBusy(true);
+ $('tiles').innerHTML='<div class="ld">جاري تحميل الإحصائيات...</div>';
+ $('regState').innerHTML='<span style="color:#6b7a75">جاري تحميل حالة التسجيل...</span>';
  admin('stats').then(function(r){
-  if(!r.ok){if(r.auth)logout();return}
-  var d=r.data,h='';fillLevels(d.levels||[]);loadRoster();loadBackup();admin('recent').then(function(rr){if(rr&&rr.ok){var t=document.createElement('div');t.className='tile';t.innerHTML='<b>'+rr.today+'</b><span>تسجيل النهاردة</span>';$('tiles').appendChild(t)}});
+  if(!r.ok){
+   if(r.auth){logout();return}
+   $('tiles').innerHTML='<div class="ld err">'+esc(r.msg||'ماحصلش تحميل')+'<button onclick="refresh()">إعادة المحاولة</button></div>';
+   $('regState').innerHTML='<span style="color:#b9382b">الحالة لسه ما اتحملتش. الأزرار مقفولة لحد ما تتحمل.</span>';
+   return;
+  }
+  var d=r.data,h='';applyState(d);fillLevels(d.levels||[]);setTimeout(loadReview,300);setTimeout(loadRoster,900);setTimeout(loadBackup,1500);admin('recent').then(function(rr){if(rr&&rr.ok){var t=document.createElement('div');t.className='tile';t.innerHTML='<b>'+rr.today+'</b><span>تسجيل النهاردة</span>';$('tiles').appendChild(t)}});
   h+=tile(d.season||'','الموسم الحالي');h+=tile(d.total,'متسابقي '+(d.season||''));h+=tile(d.comingTotal||0,'مسجلين لموسم '+(d.next||''));
   h+=tile(d.flagged,'للمراجعة');
   h+=tile(d.scored,'لهم درجات');
@@ -250,26 +287,24 @@ function refresh(){
   $('tiles').innerHTML=h;
   if(G)G.from('#tiles .tile',{y:16,opacity:0,duration:.45,stagger:.05,ease:'back.out(1.4)'});
   window.SEASON=Number(d.season)||window.SEASON||0;
-  $('swOpen').classList.toggle('on',!!d.open);$('swLate').classList.toggle('on',!!d.late);regState(d);
-  $('swRes').classList.toggle('on',!!d.results);$('seasonLbl').textContent='(موسم '+(d.season||'')+')';
- });
- admin('review').then(function(r){
-  if(!r.ok)return;var b=$('reviewBody');
-  var vc=$('vcards');
-  if(!r.rows.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a9a95">مفيش حاجة محتاجة مراجعة</td></tr>';if(vc)vc.innerHTML='<div class="cardrow">مفيش حاجة محتاجة مراجعة</div>';return}
-  b.innerHTML=r.rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+esc(x[1])+'</td><td>'+(x[2]||'')+'</td><td>'+esc(x[3]||'')+'</td><td>'+esc(x[5]||'')+'<br>'+rvAct(x)+'</td></tr>'}).join('');
-  if(vc)vc.innerHTML=r.rows.map(function(x){return '<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl"><b>الرقم:</b> '+esc(x[0])+' · <b>المستوى:</b> '+esc(x[3]||'')+' · <b>السن:</b> '+esc(x[2]||'')+'<br>'+esc(x[5]||'')+rvAct(x)+'</div></div>'}).join('');
+  $('seasonLbl').textContent='(موسم '+(d.season||'')+')';
  });
 }
 function rvAct(x){var id=esc(x[0]);return '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="rvl_'+id+'" style="padding:6px;border-radius:8px;border:1px solid #cfd8d3;font-family:inherit">'+LEVELS.map(function(n){return '<option'+(n===x[3]?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select><button class="btn g" style="width:auto;padding:6px 12px;font-size:13px" onclick="rvDo(\''+id+'\',1)">نقله لمستواه الصح</button><button class="btn" style="width:auto;padding:6px 12px;font-size:13px;background:#eef2ef;color:#0f4d3a" onclick="rvDo(\''+id+'\',0)">اعتماد كما هو</button></div>'}
 function rvDo(id,mv){var lv=mv?$('rvl_'+id).value:'';admin('reviewAct',{id:id,level:lv}).then(function(r){if(!r.ok){alert(r.msg||'ماحصلش');return}refresh();loadRoster()})}
 function regState(d){var e=$('regState');if(!e)return;e.innerHTML=d.late?'<span style="color:#b98f36">● المفتوح دلوقتي: تسجيل المتخلفين'+(d.lateCount?' ('+d.lateCount+' متخلف)':'')+' | التسجيل العادي مقفول</span>':d.open?'<span style="color:#0f4d3a">● المفتوح دلوقتي: التسجيل العادي</span>':'<span style="color:#b9382b">● كل التسجيل مقفول</span>'}
 function toggle(k){
- var el=k==='open'?$('swOpen'):k==='late'?$('swLate'):$('swRes'),on=!el.classList.contains('on');
- el.classList.toggle('on',on);
+ if(!STATE_OK||TBUSY)return;
+ var cur=k==='open'?!!STATE.open:k==='late'?!!STATE.late:!!STATE.results,on=!cur;
+ var nm=k==='open'?'التسجيل العادي':k==='late'?'تسجيل المتخلفين':'النتائج';
+ var msg=(on?'فتح ':'قفل ')+nm+'؟'+(k==='late'&&on?'\nفتحه هيقفل التسجيل العادي.':'');
+ if(!confirm(msg))return;
+ TBUSY=true;setBusy(true);
  admin('toggle',{key:k,value:on}).then(function(r){
-  if(!r.ok){el.classList.toggle('on',!on);alert(r.msg);return}
-  if(r.data){$('swOpen').classList.toggle('on',!!r.data.open);$('swLate').classList.toggle('on',!!r.data.late);$('swRes').classList.toggle('on',!!r.data.results);regState(r.data)}
+  TBUSY=false;
+  if(r&&r.ok&&r.data){applyState(r.data);return}
+  if(r&&r.auth){logout();return}
+  setBusy(false);alert((r&&r.msg)||'ماحصلش');refresh();
  });
 }
 var ROSTER=[],LEVELS=[];
