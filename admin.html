@@ -257,37 +257,41 @@ function applyState(d){
  $('swOpen').classList.toggle('on',!!d.open);$('swLate').classList.toggle('on',!!d.late);$('swRes').classList.toggle('on',!!d.results);regState(d);
  setBusy(false);
 }
-function loadReview(){
- admin('review').then(function(r){
-  if(!r.ok)return;var b=$('reviewBody');
-  var vc=$('vcards');
-  if(!r.rows.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a9a95">مفيش حاجة محتاجة مراجعة</td></tr>';if(vc)vc.innerHTML='<div class="cardrow">مفيش حاجة محتاجة مراجعة</div>';return}
-  b.innerHTML=r.rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+esc(x[1])+'</td><td>'+(x[2]||'')+'</td><td>'+esc(x[3]||'')+'</td><td>'+esc(x[5]||'')+'<br>'+rvAct(x)+'</td></tr>'}).join('');
-  if(vc)vc.innerHTML=r.rows.map(function(x){return '<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl"><b>الرقم:</b> '+esc(x[0])+' · <b>المستوى:</b> '+esc(x[3]||'')+' · <b>السن:</b> '+esc(x[2]||'')+'<br>'+esc(x[5]||'')+rvAct(x)+'</div></div>'}).join('');
- });
+function renderReview(rows){
+ var b=$('reviewBody'),vc=$('vcards');
+ if(!rows.length){b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a9a95">مفيش حاجة محتاجة مراجعة</td></tr>';if(vc)vc.innerHTML='<div class="cardrow">مفيش حاجة محتاجة مراجعة</div>';return}
+ b.innerHTML=rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+esc(x[1])+'</td><td>'+(x[2]||'')+'</td><td>'+esc(x[3]||'')+'</td><td>'+esc(x[5]||'')+'<br>'+rvAct(x)+'</td></tr>'}).join('');
+ if(vc)vc.innerHTML=rows.map(function(x){return '<div class="cardrow"><div class="cn">'+esc(x[1])+'</div><div class="cl"><b>الرقم:</b> '+esc(x[0])+' · <b>المستوى:</b> '+esc(x[3]||'')+' · <b>السن:</b> '+esc(x[2]||'')+'<br>'+esc(x[5]||'')+rvAct(x)+'</div></div>'}).join('');
 }
+var RECENT=null;
+function renderTiles(d,anim){
+ var h='';
+ h+=tile(d.season||'','الموسم الحالي');h+=tile(d.total,'متسابقي '+(d.season||''));h+=tile(d.comingTotal||0,'مسجلين لموسم '+(d.next||''));
+ h+=tile(d.flagged,'للمراجعة');h+=tile(d.scored,'لهم درجات');
+ h+=tile(d.open?'مفتوح':'مقفول','التسجيل');h+=tile(d.results?'مفتوحة':'مقفولة','النتائج');
+ Object.keys(d.byLevel).forEach(function(k){h+=tile(d.byLevel[k],k)});
+ if(RECENT!==null)h+=tile(RECENT,'تسجيل النهاردة');
+ $('tiles').innerHTML=h;
+ if(anim&&G)G.from('#tiles .tile',{y:16,opacity:0,duration:.45,stagger:.05,ease:'back.out(1.4)'});
+}
+function quietStats(){admin('stats').then(function(r){if(r&&r.ok&&r.data&&!TBUSY)renderTiles(r.data,false)})}
 function refresh(){
  STATE_OK=false;setBusy(true);
  $('tiles').innerHTML='<div class="ld">جاري تحميل الإحصائيات...</div>';
  $('regState').innerHTML='<span style="color:#6b7a75">جاري تحميل حالة التسجيل...</span>';
- admin('stats').then(function(r){
+ admin('init').then(function(r){
   if(!r.ok){
    if(r.auth){logout();return}
    $('tiles').innerHTML='<div class="ld err">'+esc(r.msg||'ماحصلش تحميل')+'<button onclick="refresh()">إعادة المحاولة</button></div>';
    $('regState').innerHTML='<span style="color:#b9382b">الحالة لسه ما اتحملتش. الأزرار مقفولة لحد ما تتحمل.</span>';
    return;
   }
-  var d=r.data,h='';applyState(d);fillLevels(d.levels||[]);setTimeout(loadReview,300);setTimeout(loadRoster,900);setTimeout(loadBackup,1500);admin('recent').then(function(rr){if(rr&&rr.ok){var t=document.createElement('div');t.className='tile';t.innerHTML='<b>'+rr.today+'</b><span>تسجيل النهاردة</span>';$('tiles').appendChild(t)}});
-  h+=tile(d.season||'','الموسم الحالي');h+=tile(d.total,'متسابقي '+(d.season||''));h+=tile(d.comingTotal||0,'مسجلين لموسم '+(d.next||''));
-  h+=tile(d.flagged,'للمراجعة');
-  h+=tile(d.scored,'لهم درجات');
-  h+=tile(d.open?'مفتوح':'مقفول','التسجيل');
-  h+=tile(d.results?'مفتوحة':'مقفولة','النتائج');
-  Object.keys(d.byLevel).forEach(function(k){h+=tile(d.byLevel[k],k)});
-  $('tiles').innerHTML=h;
-  if(G)G.from('#tiles .tile',{y:16,opacity:0,duration:.45,stagger:.05,ease:'back.out(1.4)'});
+  var d=r.stats;applyState(d);fillLevels(d.levels||[]);
+  RECENT=(r.recent&&r.recent.ok)?r.recent.today:null;
+  renderTiles(d,true);renderReview(r.review||[]);
   window.SEASON=Number(d.season)||window.SEASON||0;
   $('seasonLbl').textContent='(موسم '+(d.season||'')+')';
+  setTimeout(loadRoster,600);
  });
 }
 function rvAct(x){var id=esc(x[0]);return '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="rvl_'+id+'" style="padding:6px;border-radius:8px;border:1px solid #cfd8d3;font-family:inherit">'+LEVELS.map(function(n){return '<option'+(n===x[3]?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select><button class="btn g" style="width:auto;padding:6px 12px;font-size:13px" onclick="rvDo(\''+id+'\',1)">نقله لمستواه الصح</button><button class="btn" style="width:auto;padding:6px 12px;font-size:13px;background:#eef2ef;color:#0f4d3a" onclick="rvDo(\''+id+'\',0)">اعتماد كما هو</button></div>'}
@@ -302,7 +306,7 @@ function toggle(k){
  TBUSY=true;setBusy(true);
  admin('toggle',{key:k,value:on}).then(function(r){
   TBUSY=false;
-  if(r&&r.ok&&r.data){applyState(r.data);return}
+  if(r&&r.ok&&r.data){applyState(r.data);quietStats();return}
   if(r&&r.auth){logout();return}
   setBusy(false);alert((r&&r.msg)||'ماحصلش');refresh();
  });
@@ -376,6 +380,7 @@ function rollApply(){if(!confirm('تحذير: هيتم أرشفة بيانات �
 function accToggle(id){
  var a=$(id);if(!a)return;var b=a.querySelector('.accb'),open=!a.classList.contains('open');
  if(open){
+  if(id==='accBk')loadBackup();
   a.classList.add('open');b.style.maxHeight=b.scrollHeight+'px';
   if(G)G.from(b.querySelectorAll('.accin > *'),{opacity:0,y:10,duration:.35,stagger:.04,delay:.06,ease:'power2.out'});
   setTimeout(function(){if(a.classList.contains('open'))b.style.maxHeight='4000px'},470);
