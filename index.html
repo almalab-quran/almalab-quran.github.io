@@ -13,7 +13,7 @@ var __CFG_P=null;try{__CFG_P=cfgReq()}catch(e){}
 :root{--g0:#0a2f2a;--g:#124e46;--g2:#1d6a52;--gold:#c9a24b;--gold2:#ecd28a;--cream:#f6f1e4;--ink:#17261f;--mut:#6d7c73;--line:#e1dccb;--bad:#b9382b;--ok:#1f8a58}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{font-family:Tajawal,sans-serif;color:var(--ink);background:var(--cream);min-height:100vh;overflow-x:hidden}
+body{font-family:Tajawal,sans-serif;color:var(--ink);background:var(--cream);min-height:100vh;overflow-x:clip}
 .hero{position:relative;background:radial-gradient(120% 90% at 50% 0%,var(--g2) 0%,var(--g) 45%,var(--g0) 100%);color:#fff;text-align:center;padding:30px 16px 92px;overflow:hidden}
 .pat{position:absolute;inset:-30%;opacity:.09;background-size:90px 90px;animation:spin 140s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -23,7 +23,7 @@ body{font-family:Tajawal,sans-serif;color:var(--ink);background:var(--cream);min
 h1{font-family:Cairo,Tajawal,sans-serif;font-weight:700;font-size:28px;margin:6px 0 2px}
 .sub{opacity:.8;font-size:14px}
 main{position:relative;max-width:560px;margin:-58px auto 40px;padding:0 14px}
-.card{background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(10,47,42,.18),0 2px 6px rgba(10,47,42,.06);padding:22px 20px 24px;position:relative;overflow:hidden}
+.card{background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(10,47,42,.18),0 2px 6px rgba(10,47,42,.06);padding:22px 20px 24px;position:relative;overflow:clip}
 .steps{display:flex;align-items:center;gap:8px;margin-bottom:18px}
 .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#efeadb;color:var(--mut);transition:.35s;flex:none}
 .dot.on{background:var(--g);color:#fff;box-shadow:0 0 0 4px rgba(18,78,70,.12)}.dot.done{background:var(--gold);color:#2b2100}
@@ -62,7 +62,7 @@ main{position:relative;max-width:560px;margin:-58px auto 40px;padding:0 14px}
 .idbox{display:inline-block;margin:10px 0 6px;padding:8px 30px;border-radius:16px;background:linear-gradient(145deg,var(--g2),var(--g));color:#fff;font:800 34px Cairo,sans-serif;box-shadow:0 10px 24px rgba(18,78,70,.3)}
 .closed{display:none;text-align:center;font-weight:700;padding:30px 0;color:var(--g)}
 .hidden{display:none!important}
-.tabs{display:flex;gap:6px;margin:0 -4px 14px}.tabs button{flex:1;min-width:0;padding:11px 6px;border:0;border-radius:12px;background:#efeadb;font:700 14px/1.25 Tajawal;cursor:pointer;color:var(--g);white-space:nowrap}.tabs button.on{background:var(--g);color:#fff}.tabs button.t3{flex:1.45}@media(max-width:400px){.tabs{margin:0 -6px 14px}.tabs button{font-size:13px;padding:11px 4px}}@media(max-width:340px){.tabs button{white-space:normal;line-height:1.15}}
+.tabs{position:sticky;top:0;z-index:10;display:flex;gap:6px;margin:0 -12px 8px;padding:max(6px,env(safe-area-inset-top,0px)) 8px 6px;background:#fff}.tabs button{flex:1;min-width:0;padding:11px 6px;border:0;border-radius:12px;background:#efeadb;font:700 14px/1.25 Tajawal;cursor:pointer;color:var(--g);white-space:nowrap}.tabs button.on{background:var(--g);color:#fff}.tabs button.t3{flex:1.45}@media(max-width:400px){.tabs{margin-inline:-14px}.tabs button{font-size:13px;padding:11px 4px}}@media(max-width:340px){.tabs button{white-space:normal;line-height:1.15}}
 .res .big{font:800 40px Cairo;color:var(--g);margin-top:6px}
 .pt{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:5}
 footer{text-align:center;color:#8a948d;font-size:12.5px;padding:0 0 28px}
@@ -95,8 +95,11 @@ button{position:relative;overflow:hidden}
 .win{position:relative;margin:0 -6px;padding:8px 8px 4px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#fffdf7,#f8f3e5 55%,#f1ebd8)}
 .win:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23124e46' stroke-width='1.1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px}
 .win>*{position:relative}
-.wlv{margin-top:26px}
-.wlv:first-child{margin-top:8px}
+.wlevels{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 3px 7px;margin:10px 0 0;scrollbar-width:thin;scrollbar-color:var(--gold) #ece4d0}
+.wlevel{flex:none;white-space:nowrap;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fffdf7;color:var(--g);font:700 14px Tajawal,sans-serif;cursor:pointer}
+.wlevel[aria-selected="true"]{background:var(--g0);border-color:var(--gold);color:var(--gold2);box-shadow:inset 0 -2px 0 var(--gold)}
+.wlevel:focus-visible{outline:2px solid var(--g2);outline-offset:1px}
+.wlv{margin-top:12px}
 .wlv-t{font-family:Cairo,sans-serif;font-size:19px;font-weight:700;color:var(--g);margin:0;text-align:center}
 .wdiv{display:flex;align-items:center;justify-content:center;gap:9px;margin:9px 0 14px}
 .wdiv i{height:1px;width:66px;background:linear-gradient(90deg,rgba(201,162,75,0),var(--gold))}
@@ -150,7 +153,7 @@ button{position:relative;overflow:hidden}
   <h2 class="stt" style="font-size:25px">تم التسجيل</h2><div style="color:var(--mut)">رقمك التعريفي</div><div class="idbox" id="myid">0</div><p id="dmsg" style="color:var(--mut);margin:6px 8px 0"></p><button type="button" class="btn p" id="nextP" style="display:none;margin-top:16px" onclick="location.reload()">تسجيل شخص تاني</button></div>
  </div>
  <div class="res hidden" id="res"><div id="rclosed" class="hidden" style="text-align:center;padding:14px 6px"><div class="rbig">النتائج لم تُعلن بعد</div><p style="color:var(--mut);margin:10px 10px 0;line-height:1.7">هتظهر هنا بعد يوم الحفل بإذن الله. ارجع للصفحة بعد الحفل واكتب رقمك القومي.</p></div><div id="ropen"><h2 class="stt" style="font-size:23px">نتيجتك</h2><p class="sts">اكتب رقمك القومي وهتظهر نتيجتك</p><div class="f" id="rnf"><input id="rn" placeholder=" " inputmode="numeric" maxlength="14"><label>الرقم القومي (14 رقم)</label></div><button class="btn p" id="rbtn" style="width:100%" onclick="getRes()">عرض النتيجة</button><div id="rmsg" style="margin-top:14px;font-weight:700"></div><div id="rout" style="margin-top:14px"></div></div></div>
-<div class="win hidden" id="win"><h2 class="stt" style="font-size:23px;text-align:center;margin-bottom:2px">أوائل موسم 2026</h2><p class="sts" style="text-align:center;margin-bottom:0">المكرمون في موسم 2026، كل مستوى لوحده</p><div id="wlv"></div></div></div></main>
+<div class="win hidden" id="win"><h2 class="stt" style="font-size:23px;text-align:center;margin-bottom:2px">أوائل موسم 2026</h2><p class="sts" style="text-align:center;margin-bottom:0">المكرمون في موسم 2026، اسحب لعرض باقي المستويات</p><div id="wlevels" class="wlevels" role="tablist" aria-label="مستويات المسابقة"></div><div id="wlv"></div></div></div></main>
 <script>
 var API_URL="https://script.google.com/macros/s/AKfycbzprM4e17LDUemlOz_4ApAW3lBiyG8GOvXvXhCJeamO3f_Hf4jkirOWIsJsIZBteiQ8aw/exec";
 function call_(action,data){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:action,data:data})}).then(function(r){return r.json()})}
@@ -262,98 +265,145 @@ function success(r){if(cfg&&cfg.late)$('nextP').style.display='block';$('f').cla
 var SHOW_BADGE=true;
 var WINS=[
  {n:'القرآن كامل',p:[
-  {s:'winners-2026/quran-kamil/qk1.jpg',dw:1040,dh:746,w:1},
-  {s:'winners-2026/quran-kamil/qk2.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/quran-kamil/qk3.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/quran-kamil/qk4.jpg',dw:853,dh:1280},
-  {s:'winners-2026/quran-kamil/qk5.jpg',dw:853,dh:1280},
-  {s:'winners-2026/quran-kamil/qk6.jpg',dw:1280,dh:853,w:1}]},
+  {s:'winners-2026/quran-kamil/qk1.jpg',t:'winners-2026/quran-kamil/t/qk1.webp',dw:1040,dh:746,w:1},
+  {s:'winners-2026/quran-kamil/qk2.jpg',t:'winners-2026/quran-kamil/t/qk2.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/quran-kamil/qk3.jpg',t:'winners-2026/quran-kamil/t/qk3.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/quran-kamil/qk4.jpg',t:'winners-2026/quran-kamil/t/qk4.webp',dw:853,dh:1280},
+  {s:'winners-2026/quran-kamil/qk5.jpg',t:'winners-2026/quran-kamil/t/qk5.webp',dw:853,dh:1280},
+  {s:'winners-2026/quran-kamil/qk6.jpg',t:'winners-2026/quran-kamil/t/qk6.webp',dw:1280,dh:853,w:1}]},
  {n:'ثلاثة أرباع',p:[
-  {s:'winners-2026/thalatha-arba3/ta1.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/thalatha-arba3/ta2.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/thalatha-arba3/ta3.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/thalatha-arba3/ta4.jpg',dw:853,dh:1280}]},
+  {s:'winners-2026/thalatha-arba3/ta1.jpg',t:'winners-2026/thalatha-arba3/t/ta1.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/thalatha-arba3/ta2.jpg',t:'winners-2026/thalatha-arba3/t/ta2.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/thalatha-arba3/ta3.jpg',t:'winners-2026/thalatha-arba3/t/ta3.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/thalatha-arba3/ta4.jpg',t:'winners-2026/thalatha-arba3/t/ta4.webp',dw:853,dh:1280}]},
  {n:'نصف القرآن',p:[
-  {s:'winners-2026/nisf-quran/nq1.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/nisf-quran/nq2.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/nisf-quran/nq3.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/nisf-quran/nq4.jpg',dw:853,dh:1280},
-  {s:'winners-2026/nisf-quran/nq5.jpg',dw:853,dh:1280},
-  {s:'winners-2026/nisf-quran/nq6.jpg',dw:1280,dh:853,w:1}]},
+  {s:'winners-2026/nisf-quran/nq1.jpg',t:'winners-2026/nisf-quran/t/nq1.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/nisf-quran/nq2.jpg',t:'winners-2026/nisf-quran/t/nq2.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/nisf-quran/nq3.jpg',t:'winners-2026/nisf-quran/t/nq3.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/nisf-quran/nq4.jpg',t:'winners-2026/nisf-quran/t/nq4.webp',dw:853,dh:1280},
+  {s:'winners-2026/nisf-quran/nq5.jpg',t:'winners-2026/nisf-quran/t/nq5.webp',dw:853,dh:1280},
+  {s:'winners-2026/nisf-quran/nq6.jpg',t:'winners-2026/nisf-quran/t/nq6.webp',dw:1280,dh:853,w:1}]},
  {n:'عشرة أجزاء',p:[
-  {s:'winners-2026/ashara-ajza/ash1.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/ashara-ajza/ash2.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/ashara-ajza/ash3.jpg',dw:853,dh:1280},
-  {s:'winners-2026/ashara-ajza/ash4.jpg',dw:853,dh:1280},
-  {s:'winners-2026/ashara-ajza/ash5.jpg',dw:853,dh:1280},
-  {s:'winners-2026/ashara-ajza/ash6.jpg',dw:853,dh:1280}]},
+  {s:'winners-2026/ashara-ajza/ash1.jpg',t:'winners-2026/ashara-ajza/t/ash1.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/ashara-ajza/ash2.jpg',t:'winners-2026/ashara-ajza/t/ash2.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/ashara-ajza/ash3.jpg',t:'winners-2026/ashara-ajza/t/ash3.webp',dw:853,dh:1280},
+  {s:'winners-2026/ashara-ajza/ash4.jpg',t:'winners-2026/ashara-ajza/t/ash4.webp',dw:853,dh:1280},
+  {s:'winners-2026/ashara-ajza/ash5.jpg',t:'winners-2026/ashara-ajza/t/ash5.webp',dw:853,dh:1280},
+  {s:'winners-2026/ashara-ajza/ash6.jpg',t:'winners-2026/ashara-ajza/t/ash6.webp',dw:853,dh:1280}]},
  {n:'ربع القرآن',p:[
-  {s:'winners-2026/rib3-quran/rb1.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/rib3-quran/rb2.jpg',dw:853,dh:1280},
-  {s:'winners-2026/rib3-quran/rb3.jpg',dw:853,dh:1280},
-  {s:'winners-2026/rib3-quran/rb4.jpg',dw:853,dh:1280},
-  {s:'winners-2026/rib3-quran/rb5.jpg',dw:853,dh:1280},
-  {s:'winners-2026/rib3-quran/rb6.jpg',dw:853,dh:1280},
-  {s:'winners-2026/rib3-quran/rb7.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/rib3-quran/rb8.jpg',dw:853,dh:1280},
-  {s:'winners-2026/rib3-quran/rb9.jpg',dw:853,dh:1280},
-  {s:'winners-2026/rib3-quran/rb10.jpg',dw:853,dh:1280},
-  {s:'winners-2026/rib3-quran/rb11.jpg',dw:610,dh:961},
-  {s:'winners-2026/rib3-quran/rb12.jpg',dw:575,dh:1024},
-  {s:'winners-2026/rib3-quran/rb13.jpg',dw:708,dh:1164},
-  {s:'winners-2026/rib3-quran/rb14.jpg',dw:974,dh:852,w:1},
-  {s:'winners-2026/rib3-quran/rb15.jpg',dw:587,dh:985}]},
+  {s:'winners-2026/rib3-quran/rb1.jpg',t:'winners-2026/rib3-quran/t/rb1.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/rib3-quran/rb2.jpg',t:'winners-2026/rib3-quran/t/rb2.webp',dw:853,dh:1280},
+  {s:'winners-2026/rib3-quran/rb3.jpg',t:'winners-2026/rib3-quran/t/rb3.webp',dw:853,dh:1280},
+  {s:'winners-2026/rib3-quran/rb4.jpg',t:'winners-2026/rib3-quran/t/rb4.webp',dw:853,dh:1280},
+  {s:'winners-2026/rib3-quran/rb5.jpg',t:'winners-2026/rib3-quran/t/rb5.webp',dw:853,dh:1280},
+  {s:'winners-2026/rib3-quran/rb6.jpg',t:'winners-2026/rib3-quran/t/rb6.webp',dw:853,dh:1280},
+  {s:'winners-2026/rib3-quran/rb7.jpg',t:'winners-2026/rib3-quran/t/rb7.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/rib3-quran/rb8.jpg',t:'winners-2026/rib3-quran/t/rb8.webp',dw:853,dh:1280},
+  {s:'winners-2026/rib3-quran/rb9.jpg',t:'winners-2026/rib3-quran/t/rb9.webp',dw:853,dh:1280},
+  {s:'winners-2026/rib3-quran/rb10.jpg',t:'winners-2026/rib3-quran/t/rb10.webp',dw:853,dh:1280},
+  {s:'winners-2026/rib3-quran/rb11.jpg',t:'winners-2026/rib3-quran/t/rb11.webp',dw:610,dh:961},
+  {s:'winners-2026/rib3-quran/rb12.jpg',t:'winners-2026/rib3-quran/t/rb12.webp',dw:575,dh:1024},
+  {s:'winners-2026/rib3-quran/rb13.jpg',t:'winners-2026/rib3-quran/t/rb13.webp',dw:708,dh:1164},
+  {s:'winners-2026/rib3-quran/rb14.jpg',t:'winners-2026/rib3-quran/t/rb14.webp',dw:974,dh:852,w:1},
+  {s:'winners-2026/rib3-quran/rb15.jpg',t:'winners-2026/rib3-quran/t/rb15.webp',dw:587,dh:985}]},
  {n:'خمسة أجزاء',p:[
-  {s:'winners-2026/khamsa-ajza/kh1.jpg',dw:1122,dh:853,w:1},
-  {s:'winners-2026/khamsa-ajza/kh2.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh3.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh4.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh5.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh6.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh7.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh8.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh9.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh10.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh11.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh12.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh13.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh14.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh15.jpg',dw:853,dh:1280},
-  {s:'winners-2026/khamsa-ajza/kh16.jpg',dw:853,dh:1280}]},{n:'ثلاثة أجزاء',p:[
-  {s:'winners-2026/thalatha-ajza/tj1.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/thalatha-ajza/tj2.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj3.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj4.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj5.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj6.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj7.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj8.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj9.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj10.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj11.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj12.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj13.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj14.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj15.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj16.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj17.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj18.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj19.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj20.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj21.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj22.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj23.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj24.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj25.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj26.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj27.jpg',dw:853,dh:1280},
-  {s:'winners-2026/thalatha-ajza/tj28.jpg',dw:1280,dh:853,w:1},
-  {s:'winners-2026/thalatha-ajza/tj29.jpg',dw:1280,dh:853,w:1}]}];
+  {s:'winners-2026/khamsa-ajza/kh1.jpg',t:'winners-2026/khamsa-ajza/t/kh1.webp',dw:1122,dh:853,w:1},
+  {s:'winners-2026/khamsa-ajza/kh2.jpg',t:'winners-2026/khamsa-ajza/t/kh2.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh3.jpg',t:'winners-2026/khamsa-ajza/t/kh3.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh4.jpg',t:'winners-2026/khamsa-ajza/t/kh4.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh5.jpg',t:'winners-2026/khamsa-ajza/t/kh5.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh6.jpg',t:'winners-2026/khamsa-ajza/t/kh6.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh7.jpg',t:'winners-2026/khamsa-ajza/t/kh7.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh8.jpg',t:'winners-2026/khamsa-ajza/t/kh8.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh9.jpg',t:'winners-2026/khamsa-ajza/t/kh9.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh10.jpg',t:'winners-2026/khamsa-ajza/t/kh10.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh11.jpg',t:'winners-2026/khamsa-ajza/t/kh11.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh12.jpg',t:'winners-2026/khamsa-ajza/t/kh12.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh13.jpg',t:'winners-2026/khamsa-ajza/t/kh13.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh14.jpg',t:'winners-2026/khamsa-ajza/t/kh14.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh15.jpg',t:'winners-2026/khamsa-ajza/t/kh15.webp',dw:853,dh:1280},
+  {s:'winners-2026/khamsa-ajza/kh16.jpg',t:'winners-2026/khamsa-ajza/t/kh16.webp',dw:853,dh:1280}]},{n:'ثلاثة أجزاء',p:[
+  {s:'winners-2026/thalatha-ajza/tj1.jpg',t:'winners-2026/thalatha-ajza/t/tj1.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/thalatha-ajza/tj2.jpg',t:'winners-2026/thalatha-ajza/t/tj2.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj3.jpg',t:'winners-2026/thalatha-ajza/t/tj3.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj4.jpg',t:'winners-2026/thalatha-ajza/t/tj4.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj5.jpg',t:'winners-2026/thalatha-ajza/t/tj5.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj6.jpg',t:'winners-2026/thalatha-ajza/t/tj6.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj7.jpg',t:'winners-2026/thalatha-ajza/t/tj7.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj8.jpg',t:'winners-2026/thalatha-ajza/t/tj8.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj9.jpg',t:'winners-2026/thalatha-ajza/t/tj9.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj10.jpg',t:'winners-2026/thalatha-ajza/t/tj10.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj11.jpg',t:'winners-2026/thalatha-ajza/t/tj11.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj12.jpg',t:'winners-2026/thalatha-ajza/t/tj12.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj13.jpg',t:'winners-2026/thalatha-ajza/t/tj13.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj14.jpg',t:'winners-2026/thalatha-ajza/t/tj14.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj15.jpg',t:'winners-2026/thalatha-ajza/t/tj15.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj16.jpg',t:'winners-2026/thalatha-ajza/t/tj16.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj17.jpg',t:'winners-2026/thalatha-ajza/t/tj17.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj18.jpg',t:'winners-2026/thalatha-ajza/t/tj18.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj19.jpg',t:'winners-2026/thalatha-ajza/t/tj19.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj20.jpg',t:'winners-2026/thalatha-ajza/t/tj20.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj21.jpg',t:'winners-2026/thalatha-ajza/t/tj21.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj22.jpg',t:'winners-2026/thalatha-ajza/t/tj22.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj23.jpg',t:'winners-2026/thalatha-ajza/t/tj23.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj24.jpg',t:'winners-2026/thalatha-ajza/t/tj24.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj25.jpg',t:'winners-2026/thalatha-ajza/t/tj25.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj26.jpg',t:'winners-2026/thalatha-ajza/t/tj26.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj27.jpg',t:'winners-2026/thalatha-ajza/t/tj27.webp',dw:853,dh:1280},
+  {s:'winners-2026/thalatha-ajza/tj28.jpg',t:'winners-2026/thalatha-ajza/t/tj28.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/thalatha-ajza/tj29.jpg',t:'winners-2026/thalatha-ajza/t/tj29.webp',dw:1280,dh:853,w:1}]},{n:'جزء',p:[
+  {s:'winners-2026/juz/jz1.jpg',t:'winners-2026/juz/t/jz1.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz2.jpg',t:'winners-2026/juz/t/jz2.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz3.jpg',t:'winners-2026/juz/t/jz3.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz4.jpg',t:'winners-2026/juz/t/jz4.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz5.jpg',t:'winners-2026/juz/t/jz5.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz6.jpg',t:'winners-2026/juz/t/jz6.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz7.jpg',t:'winners-2026/juz/t/jz7.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz8.jpg',t:'winners-2026/juz/t/jz8.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz9.jpg',t:'winners-2026/juz/t/jz9.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz10.jpg',t:'winners-2026/juz/t/jz10.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz11.jpg',t:'winners-2026/juz/t/jz11.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz12.jpg',t:'winners-2026/juz/t/jz12.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz13.jpg',t:'winners-2026/juz/t/jz13.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz14.jpg',t:'winners-2026/juz/t/jz14.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz15.jpg',t:'winners-2026/juz/t/jz15.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz16.jpg',t:'winners-2026/juz/t/jz16.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz17.jpg',t:'winners-2026/juz/t/jz17.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz18.jpg',t:'winners-2026/juz/t/jz18.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz19.jpg',t:'winners-2026/juz/t/jz19.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz20.jpg',t:'winners-2026/juz/t/jz20.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz21.jpg',t:'winners-2026/juz/t/jz21.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz22.jpg',t:'winners-2026/juz/t/jz22.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz23.jpg',t:'winners-2026/juz/t/jz23.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz24.jpg',t:'winners-2026/juz/t/jz24.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz25.jpg',t:'winners-2026/juz/t/jz25.webp',dw:853,dh:1280},
+  {s:'winners-2026/juz/jz26.jpg',t:'winners-2026/juz/t/jz26.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz27.jpg',t:'winners-2026/juz/t/jz27.webp',dw:1280,dh:853,w:1},
+  {s:'winners-2026/juz/jz28.jpg',t:'winners-2026/juz/t/jz28.webp',dw:853,dh:1280}]}];
 var winBuilt=false,LB={lv:0,i:0};
-function buildWins(){if(winBuilt)return;winBuilt=true;var host=$('wlv');
- WINS.forEach(function(lv){lv.p=lv.p.filter(function(x){return x.w}).concat(lv.p.filter(function(x){return !x.w}))});
+function buildWins(){if(winBuilt)return;winBuilt=true;var tabs=$('wlevels');
  WINS.forEach(function(lv,li){
-  var sec=document.createElement('section');sec.className='wlv';
+  lv.p=lv.p.filter(function(x){return x.w}).concat(lv.p.filter(function(x){return !x.w}));
+  var b=document.createElement('button');b.type='button';b.className='wlevel';b.id='wlevel-'+li;b.textContent=lv.n;
+  b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.setAttribute('aria-controls','wpanel');b.tabIndex=-1;
+  b.onclick=function(){showWinLevel(li)};
+  b.onkeydown=function(e){
+   var i=li;
+   if(e.key==='ArrowLeft')i=(li+1)%WINS.length;
+   else if(e.key==='ArrowRight')i=(li+WINS.length-1)%WINS.length;
+   else if(e.key==='Home')i=0;
+   else if(e.key==='End')i=WINS.length-1;
+   else return;
+   e.preventDefault();$('wlevel-'+i).focus();
+  };
+  tabs.appendChild(b);
+ });
+ showWinLevel(0);
+}
+var winLevel=-1;
+function showWinLevel(li){if(li===winLevel)return;winLevel=li;var host=$('wlv'),lv=WINS[li];
+ Array.prototype.forEach.call($('wlevels').children,function(b,i){b.setAttribute('aria-selected',String(i===li));b.tabIndex=i===li?0:-1});
+ var sec=document.createElement('section');sec.className='wlv';sec.id='wpanel';sec.setAttribute('role','tabpanel');sec.setAttribute('aria-labelledby','wlevel-'+li);
   var h=document.createElement('h3');h.className='wlv-t';h.textContent=lv.n;sec.appendChild(h);
   var dv=document.createElement('div');dv.className='wdiv';dv.innerHTML='<i></i><b></b><i class="r"></i>';sec.appendChild(dv);
   var g=document.createElement('div');g.className='wgrid';
@@ -361,12 +411,12 @@ function buildWins(){if(winBuilt)return;winBuilt=true;var host=$('wlv');
    var f=document.createElement('figure');f.className='wshot'+(ph.w?' w':'');
    var im=document.createElement('img');im.alt='مكرم من مستوى '+lv.n;im.decoding='async';im.loading='lazy';im.width=ph.dw;im.height=ph.dh;
    im.onload=function(){im.classList.add('rdy')};im.onerror=function(){f.style.display='none'};
-   im.src=ph.s;f.appendChild(im);
+   im.src=ph.t||ph.s;f.appendChild(im);
    if(SHOW_BADGE){var b=document.createElement('span');b.className='wbadge';b.textContent='مكرّم موسم 2026';f.appendChild(b)}
    f.onclick=function(){openLb(li,pi)};
    g.appendChild(f)});
   var halves=g.querySelectorAll('.wshot:not(.w)');if(halves.length%2)halves[halves.length-1].className+=' w';
-  sec.appendChild(g);host.appendChild(sec)});
+  sec.appendChild(g);host.replaceChildren(sec);
  if(G)G.from('#wlv .wlv-t,#wlv .wdiv,#wlv .wshot',{y:14,opacity:0,duration:.5,stagger:.04,ease:'power2.out'})}
 function openLb(li,pi){LB.lv=li;LB.i=pi;$('lb').classList.remove('hidden');document.body.style.overflow='hidden';lbShow();
  if(G)G.fromTo('#lbimg',{opacity:0,scale:.94},{opacity:1,scale:1,duration:.28,ease:'power2.out'})}
